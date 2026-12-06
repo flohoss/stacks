@@ -21,7 +21,6 @@ services:
       - traefik.http.routers.vaultwarden.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.vaultwarden.entrypoints=https-local
       - traefik.http.routers.vaultwarden.tls=true
-      - traefik.http.routers.vaultwarden.tls.certresolver=hetzner
     ports:
       - '${HOST_BINDING:-127.0.0.1:8080}:80'
     networks:

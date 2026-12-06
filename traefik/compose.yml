@@ -139,7 +139,6 @@ services:
       - traefik.http.routers.crowdsec-dashboard.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
       - traefik.http.routers.crowdsec-dashboard.entrypoints=https-local
       - traefik.http.routers.crowdsec-dashboard.tls=true
-      - traefik.http.routers.crowdsec-dashboard.tls.certresolver=hetzner
     expose:
       - 3000
     networks:

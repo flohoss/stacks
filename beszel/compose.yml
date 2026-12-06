@@ -28,7 +28,6 @@ services:
       - traefik.http.routers.beszel.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.beszel.entrypoints=https-local
       - traefik.http.routers.beszel.tls=true
-      - traefik.http.routers.beszel.tls.certresolver=hetzner
     ports:
       - '${HOST_BINDING:-127.0.0.1:8090}:8090'
     networks:
