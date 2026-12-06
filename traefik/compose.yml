@@ -68,14 +68,19 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8080}
+      - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/traefik.webp
+      - traefik.enable=true
+      - traefik.http.routers.traefik.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.traefik.entrypoints=https-local
+      - traefik.http.routers.traefik.tls=true
+      - traefik.http.services.traefik.loadbalancer.server.port=8080
     ports:
       - '80:80'
       - '81:81'
       - '443:443'
       - '444:444'
-      - '${HOST_BINDING:-127.0.0.1:8080}:8080'
+      - '127.0.0.1:8080:8080'
     networks:
       - proxy
       - crowdsec
@@ -139,12 +144,12 @@ services:
       CONFIG_INSTANCE_LAPI_AUTH_PASSWORD: ${CROWDSEC_UI_PASSWORD}
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${CROWDSEC_UI_DOMAIN}
+      - net.unraid.docker.webui=http://${CROWDSEC_DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec.webp
       - traefik.enable=true
-      - traefik.http.routers.crowdsec-dashboard.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
-      - traefik.http.routers.crowdsec-dashboard.entrypoints=https-local
-      - traefik.http.routers.crowdsec-dashboard.tls=true
+      - traefik.http.routers.crowdsec.rule=Host(`${CROWDSEC_DOMAIN}`)
+      - traefik.http.routers.crowdsec.entrypoints=https-local
+      - traefik.http.routers.crowdsec.tls=true
     expose:
       - 3000
     networks:
