@@ -122,10 +122,10 @@ services:
       CONFIG_INSTANCE_LAPI_AUTH_PASSWORD: ${CROWDSEC_UI_PASSWORD}
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${DOMAIN}
+      - net.unraid.docker.webui=http://${CROWDSEC_UI_DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec.webp
       - traefik.enable=true
-      - traefik.http.routers.crowdsec-dashboard.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.crowdsec-dashboard.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
       - traefik.http.routers.crowdsec-dashboard.entrypoints=https
       - traefik.http.routers.crowdsec-dashboard.tls=true
       - traefik.http.routers.crowdsec-dashboard.tls.certresolver=hetzner
