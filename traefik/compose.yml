@@ -17,7 +17,7 @@ services:
       --global.checkNewVersion=false
       --global.sendAnonymousUsage=false
       --experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
-      --experimental.plugins.bouncer.version=v1.8.2
+      --experimental.plugins.bouncer.version=v1.8.3
       --entrypoints.http-local.address=:80
       --entrypoints.http-local.http.redirections.entryPoint.to=https-local
       --entrypoints.http-local.http.aliasHeadersStrategy=delete
