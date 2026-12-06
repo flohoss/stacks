@@ -29,7 +29,6 @@ services:
       --entrypoints.https-local.http.encodedCharacters.allowEncodedSlash=true
       --entrypoints.https-local.http.encodedCharacters.allowEncodedQuestionMark=true
       --entrypoints.https-local.http.middlewares=crowdsec@file,security-headers@file
-      --entrypoints.https-local.http.tls.certresolver=hetzner
       --entrypoints.http-public.address=:81
       --entrypoints.http-public.http.redirections.entryPoint.to=https-public
       --entrypoints.http-public.http.aliasHeadersStrategy=delete
@@ -41,7 +40,6 @@ services:
       --entrypoints.https-public.http.encodedCharacters.allowEncodedSlash=true
       --entrypoints.https-public.http.encodedCharacters.allowEncodedQuestionMark=true
       --entrypoints.https-public.http.middlewares=crowdsec@file,security-headers@file
-      --entrypoints.https-public.http.tls.certresolver=hetzner
       --accesslog=true
       --accesslog.format=json
       --accesslog.bufferingsize=0
@@ -60,7 +58,6 @@ services:
       --certificatesresolvers.hetzner.acme.dnschallenge.delaybeforecheck=120
       --log.level=ERROR
       --serversTransport.insecureSkipVerify=true
-      ${TRAEFIK_EXTRA_FLAGS:-}
     environment:
       BOUNCER_KEY: ${BOUNCER_KEY}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN}
@@ -142,6 +139,7 @@ services:
       - traefik.http.routers.crowdsec-dashboard.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
       - traefik.http.routers.crowdsec-dashboard.entrypoints=https-local
       - traefik.http.routers.crowdsec-dashboard.tls=true
+      - traefik.http.routers.crowdsec-dashboard.tls.certresolver=hetzner
     expose:
       - 3000
     networks:
@@ -159,10 +157,3 @@ networks:
 volumes:
   crowdsec:
   crowdsec-dashboard:
-
-# Example EXTRA_FLAGS: requested domains must cover every router host
-# --entrypoints.https-local.http.tls.domains[0].main=unjx.de
-# --entrypoints.https-local.http.tls.domains[0].sans=*.unjx.de,fhoss.de,*.fhoss.de
-# --entrypoints.https-public.http.tls.domains[0].main=unjx.de
-# --entrypoints.https-public.http.tls.domains[0].sans=*.unjx.de,fhoss.de,*.fhoss.de
-# --providers.docker.defaultRule="Host(`{{ lower (first (splitList \"-\" .Name) | default .Name) }}.unjx.de`)"
