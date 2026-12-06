@@ -94,7 +94,6 @@ services:
       - seadoc:/shared
     labels:
       - net.unraid.docker.managed=composeman
-      # The editor connects socket.io to <origin>/socket.io, not under /sdoc-server.
       - net.unraid.docker.webui=https://${DOMAIN}/sdoc-server
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
@@ -144,8 +143,6 @@ services:
       NOTIFICATION_SERVER_LOG_LEVEL: info
     labels:
       - net.unraid.docker.managed=composeman
-      # The server answers on both / and /notification, so stripping or
-      # preserving the prefix both work; the prefix is preserved.
       - net.unraid.docker.webui=https://${DOMAIN}/notification
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
