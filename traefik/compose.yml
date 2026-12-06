@@ -96,8 +96,44 @@ services:
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec.webp
+    expose:
+      - 8080
     networks:
       - crowdsec
+
+  crowdsec-dashboard:
+    image: ghcr.io/theduffman85/crowdsec-web-ui:2026.11.13@sha256:5561fccf0cb20ab642820769264af53cc6fa8f096d8089227bff9e933fa6e738
+    restart: always
+    logging:
+      options:
+        max-size: 5m
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          memory: '512M'
+          cpus: '0.5'
+    depends_on:
+      crowdsec:
+        condition: service_started
+    environment:
+      CONFIG_INSTANCE_LAPI_URL: http://crowdsec:8080
+      CONFIG_INSTANCE_LAPI_AUTH_USERNAME: crowdsec-web-ui
+      CONFIG_INSTANCE_LAPI_AUTH_PASSWORD: ${CROWDSEC_UI_PASSWORD}
+    labels:
+      - net.unraid.docker.managed=composeman
+      - net.unraid.docker.webui=http://${DOMAIN}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec.webp
+      - traefik.enable=true
+      - traefik.http.routers.crowdsec-dashboard.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.crowdsec-dashboard.entrypoints=https
+      - traefik.http.routers.crowdsec-dashboard.tls=true
+      - traefik.http.routers.crowdsec-dashboard.tls.certresolver=hetzner
+    expose:
+      - 3000
+    networks:
+      - crowdsec
+      - proxy
 
 networks:
   proxy:
