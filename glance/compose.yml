@@ -20,7 +20,7 @@ services:
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${DOMAIN}
+      - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/glance.webp
       - traefik.enable=true
       - traefik.http.routers.glance.rule=Host(`${DOMAIN}`)
