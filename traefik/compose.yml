@@ -18,18 +18,30 @@ services:
       --global.sendAnonymousUsage=false
       --experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
       --experimental.plugins.bouncer.version=v1.8.2
-      --entrypoints.http.address=:80
-      --entrypoints.http.http.redirections.entryPoint.to=https
-      --entrypoints.http.http.aliasHeadersStrategy=delete
-      --entrypoints.https.address=:443
-      --entrypoints.https.http.aliasHeadersStrategy=delete
-      --entrypoints.https.transport.respondingTimeouts.readTimeout=600s
-      --entrypoints.https.transport.respondingTimeouts.idleTimeout=600s
-      --entrypoints.https.transport.respondingTimeouts.writeTimeout=600s
-      --entrypoints.https.http.encodedCharacters.allowEncodedSlash=true
-      --entrypoints.https.http.encodedCharacters.allowEncodedQuestionMark=true
-      --entrypoints.https.http.middlewares=crowdsec@file,security-headers@file
-      --entrypoints.https.http.tls.certresolver=hetzner
+      --entrypoints.http-local.address=:80
+      --entrypoints.http-local.http.redirections.entryPoint.to=https-local
+      --entrypoints.http-local.http.aliasHeadersStrategy=delete
+      --entrypoints.https-local.address=:443
+      --entrypoints.https-local.http.aliasHeadersStrategy=delete
+      --entrypoints.https-local.transport.respondingTimeouts.readTimeout=600s
+      --entrypoints.https-local.transport.respondingTimeouts.idleTimeout=600s
+      --entrypoints.https-local.transport.respondingTimeouts.writeTimeout=600s
+      --entrypoints.https-local.http.encodedCharacters.allowEncodedSlash=true
+      --entrypoints.https-local.http.encodedCharacters.allowEncodedQuestionMark=true
+      --entrypoints.https-local.http.middlewares=crowdsec@file,security-headers@file
+      --entrypoints.https-local.http.tls.certresolver=hetzner
+      --entrypoints.http-public.address=:81
+      --entrypoints.http-public.http.redirections.entryPoint.to=https-public
+      --entrypoints.http-public.http.aliasHeadersStrategy=delete
+      --entrypoints.https-public.address=:444
+      --entrypoints.https-public.http.aliasHeadersStrategy=delete
+      --entrypoints.https-public.transport.respondingTimeouts.readTimeout=600s
+      --entrypoints.https-public.transport.respondingTimeouts.idleTimeout=600s
+      --entrypoints.https-public.transport.respondingTimeouts.writeTimeout=600s
+      --entrypoints.https-public.http.encodedCharacters.allowEncodedSlash=true
+      --entrypoints.https-public.http.encodedCharacters.allowEncodedQuestionMark=true
+      --entrypoints.https-public.http.middlewares=crowdsec@file,security-headers@file
+      --entrypoints.https-public.http.tls.certresolver=hetzner
       --accesslog=true
       --accesslog.format=json
       --accesslog.bufferingsize=0
@@ -63,7 +75,9 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/traefik.webp
     ports:
       - '80:80'
+      - '81:81'
       - '443:443'
+      - '444:444'
       - '${HOST_BINDING:-127.0.0.1:8080}:8080'
     networks:
       - proxy
@@ -126,9 +140,8 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec.webp
       - traefik.enable=true
       - traefik.http.routers.crowdsec-dashboard.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
-      - traefik.http.routers.crowdsec-dashboard.entrypoints=https
+      - traefik.http.routers.crowdsec-dashboard.entrypoints=https-local
       - traefik.http.routers.crowdsec-dashboard.tls=true
-      - traefik.http.routers.crowdsec-dashboard.tls.certresolver=hetzner
     expose:
       - 3000
     networks:
@@ -144,6 +157,9 @@ networks:
 volumes:
   crowdsec-data:
 
-# Example EXTRA_FLAGS:
-# --entrypoints.https.http.tls.domains[0].main=*.unjx.de
+# Example EXTRA_FLAGS: requested domains must cover every router host
+# --entrypoints.https-local.http.tls.domains[0].main=unjx.de
+# --entrypoints.https-local.http.tls.domains[0].sans=*.unjx.de,fhoss.de,*.fhoss.de
+# --entrypoints.https-public.http.tls.domains[0].main=unjx.de
+# --entrypoints.https-public.http.tls.domains[0].sans=*.unjx.de,fhoss.de,*.fhoss.de
 # --providers.docker.defaultRule="Host(`{{ lower (first (splitList \"-\" .Name) | default .Name) }}.unjx.de`)"

@@ -20,7 +20,17 @@ services:
       - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8080}
+      - net.unraid.docker.webui=http://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/glance.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8080}:8080'
+      - traefik.enable=true
+      - traefik.http.routers.immich.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.immich.entrypoints=https-public
+      - traefik.http.routers.immich.tls=true
+    expose:
+      - 8080
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
