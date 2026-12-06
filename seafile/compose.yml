@@ -54,10 +54,17 @@ services:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
-    ports:
-      - '${SEAFILE_HOST_BINDING:-127.0.0.1:80}:80'
+      - traefik.enable=true
+      - traefik.http.routers.seafile.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.seafile.entrypoints=https-public
+      - traefik.http.routers.seafile.tls=true
+      - traefik.http.routers.seafile.priority=1
+      - traefik.http.services.seafile.loadbalancer.server.port=80
+    expose:
+      - 80
     networks:
       - net
+      - proxy
 
   seadoc:
     image: seafileltd/sdoc-server:3.0.10@sha256:35f52045a5c791d480ba910f899fd070403c66d01974cdc665519c0c1632316b
@@ -87,15 +94,27 @@ services:
       - seadoc:/shared
     labels:
       - net.unraid.docker.managed=composeman
-      # Reverse proxy needs two rules against seadoc:80: `/sdoc-server` with the
-      # prefix stripped, and `/socket.io` with the full path preserved (the editor
-      # connects to <origin>/socket.io, not under the prefix).
+      # The editor connects socket.io to <origin>/socket.io, not under /sdoc-server.
       - net.unraid.docker.webui=https://${DOMAIN}/sdoc-server
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
-    ports:
-      - '${SEADOC_HOST_BINDING:-127.0.0.1:8082}:80'
+      - traefik.enable=true
+      - traefik.http.routers.seadoc.rule=Host(`${DOMAIN}`) && PathPrefix(`/sdoc-server`)
+      - traefik.http.routers.seadoc.entrypoints=https-public
+      - traefik.http.routers.seadoc.tls=true
+      - traefik.http.routers.seadoc.priority=100
+      - traefik.http.routers.seadoc.middlewares=seadoc-stripprefix
+      - traefik.http.middlewares.seadoc-stripprefix.stripprefix.prefixes=/sdoc-server
+      - traefik.http.routers.seadoc-socket.rule=Host(`${DOMAIN}`) && PathPrefix(`/socket.io`)
+      - traefik.http.routers.seadoc-socket.entrypoints=https-public
+      - traefik.http.routers.seadoc-socket.tls=true
+      - traefik.http.routers.seadoc-socket.priority=100
+      - traefik.http.routers.seadoc-socket.service=seadoc
+      - traefik.http.services.seadoc.loadbalancer.server.port=80
+    expose:
+      - 80
     networks:
       - net
+      - proxy
 
   notification:
     image: seafileltd/notification-server:14.0.11@sha256:152d08a7f9d364837589b1dcb406b2cc43afb36437e1c5c65206680be13837b3
@@ -125,14 +144,21 @@ services:
       NOTIFICATION_SERVER_LOG_LEVEL: info
     labels:
       - net.unraid.docker.managed=composeman
-      # Reverse proxy: `/notification` -> notification:8083. The server answers on
-      # both / and /notification, so stripping or preserving the prefix both work.
+      # The server answers on both / and /notification, so stripping or
+      # preserving the prefix both work; the prefix is preserved.
       - net.unraid.docker.webui=https://${DOMAIN}/notification
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
-    ports:
-      - '${NOTIFICATION_HOST_BINDING:-127.0.0.1:8083}:8083'
+      - traefik.enable=true
+      - traefik.http.routers.notification.rule=Host(`${DOMAIN}`) && PathPrefix(`/notification`)
+      - traefik.http.routers.notification.entrypoints=https-public
+      - traefik.http.routers.notification.tls=true
+      - traefik.http.routers.notification.priority=100
+      - traefik.http.services.notification.loadbalancer.server.port=8083
+    expose:
+      - 8083
     networks:
       - net
+      - proxy
 
   onlyoffice:
     image: onlyoffice/documentserver:10.0.0@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3
@@ -153,14 +179,21 @@ services:
       - onlyoffice:/var/lib/onlyoffice
     labels:
       - net.unraid.docker.managed=composeman
-      # Reverse Proxy: `/oods` -> onlyoffice:80.
-      # Set the proxy to strip the prefix and send custom header `X-Forwarded-Prefix: /oods`.
       - net.unraid.docker.webui=https://${DOMAIN}/oods
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/onlyoffice.webp
-    ports:
-      - '${ONLYOFFICE_HOST_BINDING:-127.0.0.1:8084}:80'
+      - traefik.enable=true
+      - traefik.http.routers.onlyoffice.rule=Host(`${DOMAIN}`) && PathPrefix(`/oods`)
+      - traefik.http.routers.onlyoffice.entrypoints=https-public
+      - traefik.http.routers.onlyoffice.tls=true
+      - traefik.http.routers.onlyoffice.priority=100
+      - traefik.http.routers.onlyoffice.middlewares=onlyoffice-stripprefix,onlyoffice-prefix-header
+      - traefik.http.middlewares.onlyoffice-stripprefix.stripprefix.prefixes=/oods
+      - traefik.http.middlewares.onlyoffice-prefix-header.headers.customrequestheaders.X-Forwarded-Prefix=/oods
+      - traefik.http.services.onlyoffice.loadbalancer.server.port=80
+    expose:
+      - 80
     networks:
-      - net
+      - proxy
 
   db:
     image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
@@ -222,6 +255,8 @@ services:
 networks:
   net:
     external: false
+  proxy:
+    external: true
 
 volumes:
   db: {}
