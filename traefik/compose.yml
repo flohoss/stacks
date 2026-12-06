@@ -102,7 +102,7 @@ services:
       COLLECTIONS: crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios
       BOUNCER_KEY_TRAEFIK: ${BOUNCER_KEY}
     volumes:
-      - crowdsec-data:/var/lib/crowdsec/data
+      - crowdsec:/var/lib/crowdsec/data
       - ${DIRECTORY}/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
       - ${DIRECTORY}/crowdsec/parsers/s02-enrich/allowlist-ip.yaml:/etc/crowdsec/parsers/s02-enrich/allowlist-ip.yaml:ro
       - ${DIRECTORY}/crowdsec/simulation.yml:/etc/crowdsec/simulation.yaml:ro
@@ -147,6 +147,8 @@ services:
     networks:
       - crowdsec
       - proxy
+    volumes:
+      - crowdsec-dashboard:/app/data
 
 networks:
   proxy:
@@ -155,7 +157,8 @@ networks:
     external: false
 
 volumes:
-  crowdsec-data:
+  crowdsec:
+  crowdsec-dashboard:
 
 # Example EXTRA_FLAGS: requested domains must cover every router host
 # --entrypoints.https-local.http.tls.domains[0].main=unjx.de
