@@ -23,9 +23,9 @@ services:
       - net.unraid.docker.webui=http://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/glance.webp
       - traefik.enable=true
-      - traefik.http.routers.immich.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.immich.entrypoints=https-public
-      - traefik.http.routers.immich.tls=true
+      - traefik.http.routers.glance.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.glance.entrypoints=https-public
+      - traefik.http.routers.glance.tls=true
     expose:
       - 8080
     networks:
