@@ -4,8 +4,8 @@ services:
     restart: always
     logging:
       options:
-        max-size: 10m
-        max-file: '3'
+        max-size: 1m
+        max-file: '2'
     deploy:
       resources:
         limits:
@@ -71,8 +71,8 @@ services:
     restart: always
     logging:
       options:
-        max-size: 10m
-        max-file: '3'
+        max-size: 1m
+        max-file: '2'
     deploy:
       resources:
         limits:
@@ -120,8 +120,8 @@ services:
     restart: always
     logging:
       options:
-        max-size: 10m
-        max-file: '3'
+        max-size: 1m
+        max-file: '2'
     deploy:
       resources:
         limits:
@@ -162,8 +162,8 @@ services:
     restart: always
     logging:
       options:
-        max-size: 10m
-        max-file: '3'
+        max-size: 1m
+        max-file: '2'
     deploy:
       resources:
         limits:
@@ -197,7 +197,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 5m
+        max-size: 1m
         max-file: '2'
     deploy:
       resources:
@@ -230,7 +230,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 5m
+        max-size: 1m
         max-file: '2'
     deploy:
       resources:

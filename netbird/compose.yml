@@ -5,7 +5,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 500m
+        max-size: 1m
         max-file: '2'
     depends_on:
       crowdsec:
@@ -73,7 +73,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 500m
+        max-size: 1m
         max-file: '2'
     environment:
       NETBIRD_MGMT_API_ENDPOINT: https://${DOMAIN}
@@ -108,7 +108,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 500m
+        max-size: 1m
         max-file: '2'
     command: ['--config', '/etc/netbird/config.yaml']
     environment:
@@ -153,7 +153,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 500m
+        max-size: 1m
         max-file: '2'
     depends_on:
       netbird-server:
@@ -198,7 +198,7 @@ services:
     restart: always
     logging:
       options:
-        max-size: 500m
+        max-size: 1m
         max-file: '2'
     healthcheck:
       test: ['CMD-SHELL', "cscli lapi status >/dev/null 2>&1 && bash -c '</dev/tcp/127.0.0.1/7422'"]
