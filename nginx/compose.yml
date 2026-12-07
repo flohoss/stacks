@@ -22,7 +22,7 @@ services:
       - traefik.http.routers.${ID}.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.${ID}.entrypoints=https-public
       - traefik.http.routers.${ID}.tls=true
-      - traefik.http.routers.${ID}.certresolver=hetzner
+      - traefik.http.routers.${ID}.tls.certresolver=hetzner
     expose:
       - 8080
     networks:
