@@ -16,7 +16,18 @@ services:
       - ${DIRECTORY}/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8080}
+      - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/nginx.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8080}:8080'
+      - traefik.enable=true
+      - traefik.http.routers.${ID}.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.${ID}.entrypoints=https-public
+      - traefik.http.routers.${ID}.tls=true
+      - traefik.http.routers.${ID}.certresolver=hetzner
+    expose:
+      - 8080
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
