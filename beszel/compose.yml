@@ -17,9 +17,14 @@ services:
     tmpfs:
       - /tmp
     environment:
+      AUTO_LOGIN: ${USER_EMAIL}
+      USER_EMAIL: ${USER_EMAIL}
+      USER_PASSWORD: ${USER_PASSWORD}
+      APP_URL: https://${DOMAIN}
       DISABLE_SSH: true
     volumes:
       - data:/beszel_data
+      - /var/run/docker.sock:/var/run/docker.sock:ro
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
@@ -28,8 +33,8 @@ services:
       - traefik.http.routers.beszel.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.beszel.entrypoints=https-local
       - traefik.http.routers.beszel.tls=true
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8090}:8090'
+    expose:
+      - 8090
     networks:
       - proxy
 
