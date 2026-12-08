@@ -58,6 +58,7 @@ services:
       --log.level=ERROR
       --serversTransport.insecureSkipVerify=true
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       BOUNCER_KEY: ${BOUNCER_KEY}
       HETZNER_API_TOKEN: ${HETZNER_API_TOKEN}
       HETZNER_TTL: 60
@@ -99,6 +100,7 @@ services:
       retries: 12
       start_period: 20s
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       COLLECTIONS: crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules crowdsecurity/traefik crowdsecurity/http-cve crowdsecurity/base-http-scenarios
       BOUNCER_KEY_TRAEFIK: ${BOUNCER_KEY}
     volumes:
@@ -131,6 +133,7 @@ services:
       crowdsec:
         condition: service_started
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       CONFIG_INSTANCE_LAPI_URL: http://crowdsec:8080
       CONFIG_INSTANCE_LAPI_AUTH_USERNAME: crowdsec-web-ui
       CONFIG_INSTANCE_LAPI_AUTH_PASSWORD: ${CROWDSEC_UI_PASSWORD}

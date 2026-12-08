@@ -12,6 +12,7 @@ services:
           memory: '512M'
           cpus: '2.0'
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       IMPRINT_EMAIL: ${IMPRINT_EMAIL}
       APP_URL: https://${DOMAIN}
       SMTP_SENDER_ADDRESS: ${SMTP_SENDER_ADDRESS}

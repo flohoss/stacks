@@ -12,6 +12,7 @@ services:
           memory: '512M'
           cpus: '0.5'
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       AUTO_LOGIN: ${USER_EMAIL}
       USER_EMAIL: ${USER_EMAIL}
       USER_PASSWORD: ${USER_PASSWORD}
@@ -47,6 +48,7 @@ services:
           cpus: '0.5'
     network_mode: host
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       LISTEN: /beszel_socket/beszel.sock
       HUB_URL: https://${DOMAIN}
       KEY: ${KEY}

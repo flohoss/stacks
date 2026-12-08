@@ -16,7 +16,7 @@ services:
     sysctls:
       - net.ipv4.conf.all.src_valid_mark=1
     environment:
-      TZ: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
       PUID: 1000
       PGID: 1000
       SERVERURL: ${SERVERURL:-auto}

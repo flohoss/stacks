@@ -15,6 +15,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       FORGEJO__service__ENABLE_INTERNAL_SIGNIN: ${ENABLE_INTERNAL_SIGNIN:-true}
       FORGEJO__database__DB_TYPE: postgres
       FORGEJO__database__HOST: db:5432

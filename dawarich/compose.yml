@@ -22,8 +22,8 @@ services:
     command: ['bin/rails', 'server', '-p', '3000', '-b', '::']
     stop_grace_period: 60s
     environment:
-      TZ: Europe/Berlin
-      TIME_ZONE: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
+      TIME_ZONE: ${TZ:-Europe/Berlin}
       RAILS_ENV: production
       SELF_HOSTED: true
       SECRET_KEY_BASE: ${SECRET_KEY_BASE}
@@ -155,6 +155,7 @@ services:
       UPDATE_INTERVAL: 720h
       JAVA_PARAMS: -Xmx3g
       APPRISE_URLS: ${APPRISE_URLS:-}
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - photon:/photon/data
     labels:

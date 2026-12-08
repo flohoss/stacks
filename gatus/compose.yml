@@ -11,6 +11,8 @@ services:
         limits:
           memory: '1G'
           cpus: '1.0'
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/config:/config
       - ${DIRECTORY}/data:/data/

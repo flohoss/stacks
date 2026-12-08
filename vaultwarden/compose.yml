@@ -11,6 +11,8 @@ services:
         limits:
           memory: '256M'
           cpus: '0.5'
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/data:/data
     labels:

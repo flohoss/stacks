@@ -14,7 +14,7 @@ services:
     command:
       - 'serve'
     environment:
-      TZ: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/cache:/var/cache/ntfy
       - ${DIRECTORY}/ntfy:/etc/ntfy

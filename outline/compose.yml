@@ -17,6 +17,7 @@ services:
       redis:
         condition: service_healthy
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       NODE_ENV: production
       URL: https://${DOMAIN}
       SECRET_KEY: ${SECRET_KEY}

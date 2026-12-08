@@ -25,11 +25,12 @@ services:
       PAPERLESS_DBPASS: password
       PAPERLESS_OCR_LANGUAGE: deu+eng
       PAPERLESS_OCR_LANGUAGES: 'eng deu'
+      TZ: ${TZ:-Europe/Berlin}
       PAPERLESS_URL: https://${DOMAIN}
       PAPERLESS_CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
       PAPERLESS_ALLOWED_HOSTS: ${BASE_DOMAIN}
       PAPERLESS_USE_X_FORWARD_HOST: true
-      PAPERLESS_TIME_ZONE: Europe/Berlin
+      PAPERLESS_TIME_ZONE: ${TZ:-Europe/Berlin}
       PAPERLESS_OCR_USER_ARGS: '{"invalidate_digital_signatures": true}'
       PAPERLESS_APPS: 'allauth.socialaccount.providers.openid_connect'
       PAPERLESS_SOCIALACCOUNT_PROVIDERS: '${SOCIALACCOUNT_PROVIDERS}'

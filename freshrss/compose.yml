@@ -12,7 +12,7 @@ services:
           memory: '256M'
           cpus: '0.5'
     environment:
-      TZ: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
       BASE_URL: https://${DOMAIN}
       CRON_MIN: '2,32'
       OIDC_ENABLED: 1

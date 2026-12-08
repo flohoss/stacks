@@ -18,7 +18,7 @@ services:
       DOCKHAND_API_TOKEN: ${DOCKHAND_API_TOKEN}
       ACCEPT_REGEX: ${ACCEPT_REGEX}
       LOG_LEVEL: ${LOG_LEVEL:-info}
-      TZ: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}

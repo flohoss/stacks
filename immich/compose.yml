@@ -19,7 +19,7 @@ services:
       db:
         condition: service_healthy
     environment:
-      TZ: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
       DB_PASSWORD: password
       DB_USERNAME: user
       DB_DATABASE_NAME: db
@@ -56,7 +56,7 @@ services:
           memory: '4G'
           cpus: '4.0'
     environment:
-      TZ: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - cache:/cache
     labels:

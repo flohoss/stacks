@@ -15,6 +15,7 @@ services:
       db:
         condition: service_healthy
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       SYNAPSE_SERVER_NAME: ${BASE_DOMAIN}
       SYNAPSE_REPORT_STATS: no
       POSTGRES_PASSWORD: password
@@ -77,6 +78,8 @@ services:
     depends_on:
       matrix:
         condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/signal:/data
     labels:
@@ -100,6 +103,8 @@ services:
     depends_on:
       matrix:
         condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/telegram:/data
     labels:
@@ -123,6 +128,8 @@ services:
     depends_on:
       matrix:
         condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/whatsapp:/data
     labels:
@@ -146,6 +153,8 @@ services:
     depends_on:
       matrix:
         condition: service_healthy
+    environment:
+      TZ: ${TZ:-Europe/Berlin}
     volumes:
       - ${DIRECTORY}/meta:/data
     labels:

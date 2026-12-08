@@ -30,7 +30,8 @@ services:
       SEAFILE_MYSQL_DB_SEAFILE_DB_NAME: seafile_db
       SEAFILE_MYSQL_DB_SEAHUB_DB_NAME: seahub_db
       INIT_SEAFILE_MYSQL_ROOT_PASSWORD: root
-      TIME_ZONE: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
+      TIME_ZONE: ${TZ:-Europe/Berlin}
       INIT_SEAFILE_ADMIN_EMAIL: ${PRIVATE_EMAIL}
       INIT_SEAFILE_ADMIN_PASSWORD: admin
       SEAFILE_SERVER_HOSTNAME: ${DOMAIN}
@@ -86,7 +87,8 @@ services:
       DB_USER: user
       DB_PASSWORD: password
       DB_NAME: seahub_db
-      TIME_ZONE: Europe/Berlin
+      TZ: ${TZ:-Europe/Berlin}
+      TIME_ZONE: ${TZ:-Europe/Berlin}
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
       NON_ROOT: false
       SEAHUB_SERVICE_URL: http://seafile:80
@@ -141,6 +143,7 @@ services:
       JWT_PRIVATE_KEY: ${JWT_PRIVATE_KEY}
       SEAFILE_LOG_TO_STDOUT: true
       NOTIFICATION_SERVER_LOG_LEVEL: info
+      TZ: ${TZ:-Europe/Berlin}
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}/notification
@@ -170,6 +173,7 @@ services:
           memory: '2G'
           cpus: '2.0'
     environment:
+      TZ: ${TZ:-Europe/Berlin}
       JWT_ENABLED: true
       JWT_SECRET: ${ONLYOFFICE_JWT_SECRET}
     volumes:
