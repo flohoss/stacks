@@ -116,7 +116,7 @@ services:
       - crowdsec
 
   crowdsec-dashboard:
-    image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.2@sha256:c5219e885f3335829bc45c6b10010c4f1799a98fc2cb18bf2857e0cb99bc7214
+    image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.3@sha256:87be1df1f195b1dba1894c57a410ac02d4d554b53d434ef615a93155436136cb
     restart: always
     logging:
       options:
