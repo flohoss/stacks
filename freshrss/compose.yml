@@ -11,8 +11,6 @@ services:
         limits:
           memory: '256M'
           cpus: '0.5'
-    extra_hosts:
-      - ${EXTRA_HOSTS:-localhost:127.0.0.1}
     environment:
       TZ: Europe/Berlin
       BASE_URL: https://${DOMAIN}
@@ -34,5 +32,9 @@ services:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/freshrss.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8000}:80'
+      - traefik.enable=true
+      - traefik.http.routers.freshrss.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.freshrss.entrypoints=https-public
+      - traefik.http.routers.freshrss.tls=true
+    expose:
+      - 80
