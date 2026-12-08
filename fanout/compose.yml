@@ -1,0 +1,37 @@
+services:
+  fanout:
+    image: ghcr.io/flohoss/webhook-fanout:latest@sha256:b3c5c59a14493f44449c3e1cde9aaeb1db8e750aa15d6574a3edefbde99602f5
+    restart: always
+    logging:
+      options:
+        max-size: 1m
+        max-file: '2'
+    deploy:
+      resources:
+        limits:
+          memory: '64M'
+          cpus: '0.1'
+    environment:
+      FANOUT_SECRET: ${FANOUT_SECRET}
+      TRUSTED_PROXY: ${TRUSTED_PROXY}
+      DOCKHAND_URL: ${DOCKHAND_URL}
+      DOCKHAND_API_TOKEN: ${DOCKHAND_API_TOKEN}
+      ACCEPT_REGEX: ${ACCEPT_REGEX}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      TZ: Europe/Berlin
+    labels:
+      - net.unraid.docker.managed=composeman
+      - net.unraid.docker.webui=https://${DOMAIN}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/github.webp
+      - traefik.enable=true
+      - traefik.http.routers.beszel.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.beszel.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.beszel.tls=true
+    expose:
+      - 8080
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
