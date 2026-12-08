@@ -22,7 +22,7 @@ services:
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
-      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/github.webp
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/dockhand.webp
       - traefik.enable=true
       - traefik.http.routers.fanout.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.fanout.entrypoints=https-${ENTRYPOINT:-local}
