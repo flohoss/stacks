@@ -56,7 +56,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
       - traefik.http.routers.seafile.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.seafile.entrypoints=https-public
+      - traefik.http.routers.seafile.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.seafile.tls=true
       - traefik.http.routers.seafile.priority=1
       - traefik.http.services.seafile.loadbalancer.server.port=80
@@ -98,13 +98,13 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
       - traefik.http.routers.seadoc.rule=Host(`${DOMAIN}`) && PathPrefix(`/sdoc-server`)
-      - traefik.http.routers.seadoc.entrypoints=https-public
+      - traefik.http.routers.seadoc.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.seadoc.tls=true
       - traefik.http.routers.seadoc.priority=100
       - traefik.http.routers.seadoc.middlewares=seadoc-stripprefix
       - traefik.http.middlewares.seadoc-stripprefix.stripprefix.prefixes=/sdoc-server
       - traefik.http.routers.seadoc-socket.rule=Host(`${DOMAIN}`) && PathPrefix(`/socket.io`)
-      - traefik.http.routers.seadoc-socket.entrypoints=https-public
+      - traefik.http.routers.seadoc-socket.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.seadoc-socket.tls=true
       - traefik.http.routers.seadoc-socket.priority=100
       - traefik.http.routers.seadoc-socket.service=seadoc
@@ -147,7 +147,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
       - traefik.http.routers.notification.rule=Host(`${DOMAIN}`) && PathPrefix(`/notification`)
-      - traefik.http.routers.notification.entrypoints=https-public
+      - traefik.http.routers.notification.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.notification.tls=true
       - traefik.http.routers.notification.priority=100
       - traefik.http.services.notification.loadbalancer.server.port=8083
@@ -180,7 +180,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/onlyoffice.webp
       - traefik.enable=true
       - traefik.http.routers.onlyoffice.rule=Host(`${DOMAIN}`) && PathPrefix(`/oods`)
-      - traefik.http.routers.onlyoffice.entrypoints=https-public
+      - traefik.http.routers.onlyoffice.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.onlyoffice.tls=true
       - traefik.http.routers.onlyoffice.priority=100
       - traefik.http.routers.onlyoffice.middlewares=onlyoffice-stripprefix,onlyoffice-prefix-header

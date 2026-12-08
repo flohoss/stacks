@@ -24,7 +24,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/glance.webp
       - traefik.enable=true
       - traefik.http.routers.glance.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.glance.entrypoints=https-public
+      - traefik.http.routers.glance.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.glance.tls=true
     expose:
       - 8080

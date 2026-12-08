@@ -140,7 +140,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec.webp
       - traefik.enable=true
       - traefik.http.routers.crowdsec.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
-      - traefik.http.routers.crowdsec.entrypoints=https-local
+      - traefik.http.routers.crowdsec.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.crowdsec.tls=true
     expose:
       - 3000

@@ -49,7 +49,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/paperless-ngx.webp
       - traefik.enable=true
       - traefik.http.routers.paperless.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.paperless.entrypoints=https-local
+      - traefik.http.routers.paperless.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.paperless.tls=true
     expose:
       - 8000

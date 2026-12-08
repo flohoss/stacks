@@ -20,7 +20,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/nginx.webp
       - traefik.enable=true
       - traefik.http.routers.${ID}.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.${ID}.entrypoints=https-public
+      - traefik.http.routers.${ID}.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.${ID}.tls=true
       - traefik.http.routers.${ID}.tls.certresolver=hetzner
     expose:

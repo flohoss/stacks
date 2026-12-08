@@ -35,7 +35,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/immich.webp
       - traefik.enable=true
       - traefik.http.routers.immich.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.immich.entrypoints=https-local
+      - traefik.http.routers.immich.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.immich.tls=true
     ports:
       - '${HOST_BINDING:-127.0.0.1:2283}:2283'
