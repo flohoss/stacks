@@ -26,3 +26,9 @@ services:
       - traefik.http.routers.memos.tls=true
     expose:
       - 5230
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

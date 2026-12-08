@@ -38,3 +38,9 @@ services:
       - traefik.http.routers.freshrss.tls=true
     expose:
       - 80
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
