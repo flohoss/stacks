@@ -20,5 +20,9 @@ services:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/memos.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:5230}:5230'
+      - traefik.enable=true
+      - traefik.http.routers.memos.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.memos.entrypoints=https-public
+      - traefik.http.routers.memos.tls=true
+    expose:
+      - 5230
