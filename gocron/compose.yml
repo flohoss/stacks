@@ -23,9 +23,9 @@ services:
       - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8156}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/gocron.webp
       - traefik.enable=true
-      - traefik.http.routers.memos.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.memos.entrypoints=https-local
-      - traefik.http.routers.memos.tls=true
+      - traefik.http.routers.gocron.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.gocron.entrypoints=https-local
+      - traefik.http.routers.gocron.tls=true
     ports:
       - '${HOST_BINDING:-127.0.0.1:8156}:8156'
     networks:
