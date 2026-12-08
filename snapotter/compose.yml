@@ -26,6 +26,7 @@ services:
       - traefik.http.routers.snapotter.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.snapotter.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.snapotter.tls=true
+      - traefik.http.routers.snapotter.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 1349
     networks:

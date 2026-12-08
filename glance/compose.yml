@@ -26,6 +26,7 @@ services:
       - traefik.http.routers.glance.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.glance.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.glance.tls=true
+      - traefik.http.routers.glance.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 8080
     networks:

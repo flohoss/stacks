@@ -52,6 +52,7 @@ services:
       - traefik.http.routers.paperless.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.paperless.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.paperless.tls=true
+      - traefik.http.routers.paperless.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 8000
     networks:

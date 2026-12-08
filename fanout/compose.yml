@@ -27,6 +27,7 @@ services:
       - traefik.http.routers.fanout.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.fanout.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.fanout.tls=true
+      - traefik.http.routers.fanout.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 8080
     networks:

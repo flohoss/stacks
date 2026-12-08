@@ -36,6 +36,7 @@ services:
       - traefik.http.routers.mittagskarte.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.mittagskarte.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.mittagskarte.tls=true
+      - traefik.http.routers.mittagskarte.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 8090
     networks:

@@ -23,6 +23,7 @@ services:
       - traefik.http.routers.vaultwarden.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.vaultwarden.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.vaultwarden.tls=true
+      - traefik.http.routers.vaultwarden.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 80
     networks:

@@ -24,6 +24,7 @@ services:
       - traefik.http.routers.memos.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.memos.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.memos.tls=true
+      - traefik.http.routers.memos.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
       - 5230
     networks:

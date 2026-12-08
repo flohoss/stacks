@@ -28,6 +28,7 @@ services:
       - traefik.http.routers.gocron.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.gocron.entrypoints=https-${ENTRYPOINT:-local}
       - traefik.http.routers.gocron.tls=true
+      - traefik.http.routers.gocron.tls.certresolver=${CERTRESOLVER:-hetzner}
     ports:
       - '${HOST_BINDING:-127.0.0.1:8156}:8156'
     networks:
