@@ -9,7 +9,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: '512M'
+          memory: '1G'
           cpus: '2.0'
     environment:
       TZ: ${TZ:-Europe/Berlin}
@@ -22,7 +22,7 @@ services:
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SUPERUSER_EMAIL: ${SUPERUSER_EMAIL}
       SUPERUSER_PASSWORD: ${SUPERUSER_PASSWORD}
-      SNAPOTTER_URL: ${SNAPOTTER_URL}
+      SNAPOTTER_URL: ${SNAPOTTER_URL:-http://snapotter:1349}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
       TELEGRAM_SECRET: ${TELEGRAM_SECRET}
       BUYMEACOFFEE_URL: ${BUYMEACOFFEE_URL}
@@ -30,6 +30,17 @@ services:
       - ${DIRECTORY}:/app/data
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8090}
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8090}:8090'
+      - net.unraid.docker.webui=https://${DOMAIN}
+      - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/github.webp
+      - traefik.enable=true
+      - traefik.http.routers.mittagskarte.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.mittagskarte.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.mittagskarte.tls=true
+    expose:
+      - 8090
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true

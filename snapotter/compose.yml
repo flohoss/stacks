@@ -9,7 +9,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: '1G'
+          memory: '4G'
           cpus: '2.0'
     environment:
       TZ: ${TZ:-Europe/Berlin}
@@ -20,10 +20,20 @@ services:
       - snapotter:/data
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:1349}
+      - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/snapotter.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:1349}:1349'
+      - traefik.enable=true
+      - traefik.http.routers.snapotter.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.snapotter.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.snapotter.tls=true
+    expose:
+      - 1349
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
 
 volumes:
   snapotter: {}
