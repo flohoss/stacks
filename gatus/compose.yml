@@ -18,7 +18,18 @@ services:
       - ${DIRECTORY}/data:/data/
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8080}
+      - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/gatus.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8080}:8080'
+      - traefik.enable=true
+      - traefik.http.routers.gatus.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.gatus.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.gatus.tls=true
+      - traefik.http.routers.gatus.tls.certresolver=${CERTRESOLVER:-hetzner}
+    expose:
+      - 8080
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
