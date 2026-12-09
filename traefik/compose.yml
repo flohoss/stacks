@@ -38,7 +38,7 @@ services:
       --entrypoints.https-public.transport.respondingTimeouts.writeTimeout=600s
       --entrypoints.https-public.http.encodedCharacters.allowEncodedSlash=true
       --entrypoints.https-public.http.encodedCharacters.allowEncodedQuestionMark=true
-      --entrypoints.https-public.http.middlewares=crowdsec@file,security-headers@file
+      --entrypoints.https-public.http.middlewares=ratelimit-public@file,crowdsec@file,security-headers@file
       --accesslog=true
       --accesslog.format=json
       --accesslog.bufferingsize=0
