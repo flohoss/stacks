@@ -4,7 +4,6 @@
   "assignees": ["flohoss"],
   "semanticCommits": "disabled",
   "prHourlyLimit": 0,
-  "dependencyDashboard": true,
   "packageRules": [
     {
       "matchDatasources": ["docker"],
@@ -48,6 +47,13 @@
       "matchDatasources": ["docker"],
       "matchPackageNames": ["dock.mau.dev/mautrix/signal", "dock.mau.dev/mautrix/telegram", "dock.mau.dev/mautrix/whatsapp", "dock.mau.dev/mautrix/meta"],
       "groupName": "Mautrix",
+      "separateMinorPatch": false,
+      "separateMultipleMajor": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["seafileltd/seafile-mc", "seafileltd/sdoc-server", "seafileltd/notification-server"],
+      "groupName": "Seafile",
       "separateMinorPatch": false,
       "separateMultipleMajor": false
     },
