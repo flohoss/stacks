@@ -20,6 +20,7 @@ services:
       - ${DIRECTORY}/.rclone.conf:/root/.config/rclone/rclone.conf
       - /var/run/docker.sock:/var/run/docker.sock
       - ${DATA_MOUNT}
+      - ${EXTRA_DATA_MOUNT:-/tmp/gocron:/tmp/gocron}
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8156}
