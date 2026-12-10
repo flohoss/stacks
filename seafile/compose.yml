@@ -69,7 +69,7 @@ services:
       - proxy
 
   seadoc:
-    image: seafileltd/sdoc-server:3.0.10@sha256:35f52045a5c791d480ba910f899fd070403c66d01974cdc665519c0c1632316b
+    image: seafileltd/sdoc-server:3.0.11@sha256:5c2a62b0c483d0fef7cd79f7e797f019580978521fefb4988eca521f9083bc84
     restart: always
     logging:
       options:
