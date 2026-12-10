@@ -1,6 +1,6 @@
 services:
   seafile:
-    image: seafileltd/seafile-mc:14.0.11@sha256:7b809052450067bb5c508600409db261d3d498971b77c8ecd647ccaf079323f3
+    image: seafileltd/seafile-mc:14.0.12@sha256:5d3d6609812ea2341a133507e4ab05227eb0f453aff3a4a2e3ff34ae50d90e24
     restart: always
     logging:
       options:
@@ -69,7 +69,7 @@ services:
       - proxy
 
   seadoc:
-    image: seafileltd/sdoc-server:3.0.10@sha256:35f52045a5c791d480ba910f899fd070403c66d01974cdc665519c0c1632316b
+    image: seafileltd/sdoc-server:3.0.11@sha256:5c2a62b0c483d0fef7cd79f7e797f019580978521fefb4988eca521f9083bc84
     restart: always
     logging:
       options:
@@ -121,7 +121,7 @@ services:
       - proxy
 
   notification:
-    image: seafileltd/notification-server:14.0.11@sha256:152d08a7f9d364837589b1dcb406b2cc43afb36437e1c5c65206680be13837b3
+    image: seafileltd/notification-server:14.0.12@sha256:1ee24c9b76d97a4a2d766676add22699377f63cddb1a3f0a532ec13b1699a265
     restart: always
     logging:
       options:
