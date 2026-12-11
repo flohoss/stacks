@@ -1,6 +1,6 @@
 services:
   esphome:
-    image: ghcr.io/esphome/esphome:2026.9.0@sha256:f6509fcf917a732fd80058567b237d5b9286b9dc6c8dde1b655fbb69ebd600ad
+    image: ghcr.io/esphome/esphome:2026.11.3@sha256:8a5dce607bbb74329710d272a093a77f4259cd5c57a072e59241f1239454f58f
     restart: always
     logging:
       options:
