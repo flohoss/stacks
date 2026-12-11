@@ -137,6 +137,8 @@ services:
       CONFIG_INSTANCE_LAPI_URL: http://crowdsec:8080
       CONFIG_INSTANCE_LAPI_AUTH_USERNAME: crowdsec-web-ui
       CONFIG_INSTANCE_LAPI_AUTH_PASSWORD: ${CROWDSEC_UI_PASSWORD}
+    volumes:
+      - crowdsec-dashboard:/app/data
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=http://${CROWDSEC_UI_DOMAIN}
@@ -151,8 +153,6 @@ services:
     networks:
       - crowdsec
       - proxy
-    volumes:
-      - crowdsec-dashboard:/app/data
 
 networks:
   proxy:
