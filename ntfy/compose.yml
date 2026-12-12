@@ -24,7 +24,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/ntfy.webp
       - traefik.enable=true
       - traefik.http.routers.ntfy.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.ntfy.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.ntfy.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.ntfy.tls=true
       - traefik.http.routers.ntfy.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

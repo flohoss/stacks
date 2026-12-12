@@ -21,7 +21,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/vaultwarden.webp
       - traefik.enable=true
       - traefik.http.routers.vaultwarden.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.vaultwarden.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.vaultwarden.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.vaultwarden.tls=true
       - traefik.http.routers.vaultwarden.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

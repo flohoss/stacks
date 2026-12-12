@@ -44,7 +44,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/outline.webp
       - traefik.enable=true
       - traefik.http.routers.outline.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.outline.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.outline.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.outline.tls=true
       - traefik.http.routers.outline.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

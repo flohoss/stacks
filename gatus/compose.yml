@@ -22,7 +22,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/gatus.webp
       - traefik.enable=true
       - traefik.http.routers.gatus.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.gatus.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.gatus.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.gatus.tls=true
       - traefik.http.routers.gatus.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

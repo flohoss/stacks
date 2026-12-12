@@ -27,7 +27,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/beszel.webp
       - traefik.enable=true
       - traefik.http.routers.beszel.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.beszel.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.beszel.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.beszel.tls=true
       - traefik.http.routers.beszel.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

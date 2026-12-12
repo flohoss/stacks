@@ -29,7 +29,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/matrix.webp
       - traefik.enable=true
       - traefik.http.routers.matrix.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.matrix.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.matrix.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.matrix.tls=true
       - traefik.http.routers.matrix.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

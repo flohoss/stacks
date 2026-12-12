@@ -57,7 +57,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
       - traefik.http.routers.seafile.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.seafile.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.seafile.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.seafile.tls=true
       - traefik.http.routers.seafile.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.seafile.priority=1
@@ -101,14 +101,14 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
       - traefik.http.routers.seadoc.rule=Host(`${DOMAIN}`) && PathPrefix(`/sdoc-server`)
-      - traefik.http.routers.seadoc.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.seadoc.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.seadoc.tls=true
       - traefik.http.routers.seadoc.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.seadoc.priority=100
       - traefik.http.routers.seadoc.middlewares=seadoc-stripprefix
       - traefik.http.middlewares.seadoc-stripprefix.stripprefix.prefixes=/sdoc-server
       - traefik.http.routers.seadoc-socket.rule=Host(`${DOMAIN}`) && PathPrefix(`/socket.io`)
-      - traefik.http.routers.seadoc-socket.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.seadoc-socket.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.seadoc-socket.tls=true
       - traefik.http.routers.seadoc-socket.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.seadoc-socket.priority=100
@@ -153,7 +153,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
       - traefik.http.routers.notification.rule=Host(`${DOMAIN}`) && PathPrefix(`/notification`)
-      - traefik.http.routers.notification.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.notification.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.notification.tls=true
       - traefik.http.routers.notification.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.notification.priority=100
@@ -188,7 +188,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/onlyoffice.webp
       - traefik.enable=true
       - traefik.http.routers.onlyoffice.rule=Host(`${DOMAIN}`) && PathPrefix(`/oods`)
-      - traefik.http.routers.onlyoffice.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.onlyoffice.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.onlyoffice.tls=true
       - traefik.http.routers.onlyoffice.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.onlyoffice.priority=100

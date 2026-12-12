@@ -35,7 +35,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/immich.webp
       - traefik.enable=true
       - traefik.http.routers.immich.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.immich.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.immich.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.immich.tls=true
       - traefik.http.routers.immich.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

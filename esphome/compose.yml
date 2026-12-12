@@ -24,7 +24,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/esphome.webp
       - traefik.enable=true
       - traefik.http.routers.esphome.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.esphome.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.esphome.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.esphome.tls=true
       - traefik.http.routers.esphome.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

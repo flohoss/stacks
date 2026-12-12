@@ -31,7 +31,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/forgejo.webp
       - traefik.enable=true
       - traefik.http.routers.forgejo.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.forgejo.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.forgejo.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.forgejo.tls=true
       - traefik.http.routers.forgejo.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.forgejo.service=forgejo

@@ -31,7 +31,7 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/pocket-id.webp
       - traefik.enable=true
       - traefik.http.routers.pocket-id.rule=Host(`${DOMAIN}`)
-      - traefik.http.routers.pocket-id.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.pocket-id.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.pocket-id.tls=true
       - traefik.http.routers.pocket-id.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
