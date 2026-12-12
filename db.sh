@@ -11,8 +11,11 @@ project nor the stack definition is needed. Plain .sql and gzip-compressed
 
 The database image, user and data directory are read from the container that owns
 the volume, so they keep matching the stack. Backup reuses that container when it
-is running, restore always starts a temporary server on the volume. Stop the
-stack before restoring.
+is running, restore always starts a temporary server on the volume.
+
+Stop the database container (or its stack) before restoring. Containers that
+only mount the volume, such as a Dockhand volume browser or a backup sidecar, are
+ignored.
 
 Options:
   --volume <name>                    Docker volume holding the data (required)
@@ -120,7 +123,23 @@ backup)
 restore)
 	cat >/tmp/dump.sql || dump_failed
 	start_server
-	psql -q --dbname=postgres < /tmp/dump.sql || restore_failed
+	# The dump drops and recreates every role, including the one this session
+	# runs as. Postgres refuses both statements, so every replay logs
+	# "current user cannot be dropped" and a duplicate CREATE ROLE. Dropping
+	# those lines keeps the output clean and any remaining ERROR meaningful.
+	grep -vxF \
+		-e "DROP ROLE IF EXISTS $PGUSER;" \
+		-e "DROP ROLE IF EXISTS \"$PGUSER\";" \
+		-e "CREATE ROLE $PGUSER;" \
+		-e "CREATE ROLE \"$PGUSER\";" \
+		/tmp/dump.sql >/tmp/dump.filtered.sql
+	psql -q --dbname=postgres < /tmp/dump.filtered.sql 2>/tmp/restore.err
+	psql_status=$?
+	cat /tmp/restore.err >&2
+	[ "$psql_status" -eq 0 ] || restore_failed
+	# psql exits 0 even when statements fail, so scan the errors that remain.
+	grep -q -E "^ERROR:|^FATAL:" /tmp/restore.err && restore_failed
+	rm -f /tmp/dump.sql /tmp/dump.filtered.sql /tmp/restore.err
 	;;
 *)
 	echo "unknown action $ACTION" >&2
@@ -208,7 +227,24 @@ esac
 [ -n "$file" ] || fail "--file is required"
 docker volume inspect "$volume" >/dev/null 2>&1 || fail "no such docker volume '$volume'"
 
-owner=$(docker ps -aq --filter "volume=$volume" | head -n 1)
+# A container that merely mounts the volume is not the database that owns it:
+# Dockhand's volume browser and backup sidecars mount stacks' volumes too. The
+# image or the mount destination has to look like a database.
+is_database_container() {
+	case $(docker inspect -f '{{.Config.Image}}' "$1") in
+		*postgres* | *mariadb* | *mysql* | *percona* | *timescale*) return 0 ;;
+	esac
+	docker inspect -f '{{range .Mounts}}{{.Destination}}{{println}}{{end}}' "$1" | grep -qE '^/var/lib/(postgresql|mysql|mariadb)'
+}
+
+owner=
+for candidate in $(docker ps -aq --filter "volume=$volume"); do
+	if is_database_container "$candidate"; then
+		owner=$candidate
+		break
+	fi
+done
+
 running=
 if [ -n "$owner" ]; then
 	docker ps -q --filter "id=$owner" | grep -q . && running=$owner
@@ -294,7 +330,7 @@ if [ "$command" = backup ]; then
 	exit 0
 fi
 
-[ -z "$running" ] || fail "'$volume' is still used by container $running; stop the stack first"
+[ -z "$running" ] || fail "'$volume' is still used by container $(docker inspect -f '{{.Name}}' "$running" | sed 's|^/||') ($running); stop it first"
 [ -f "$file" ] || fail "no such file '$file'"
 [ -s "$file" ] || fail "'$file' is empty"
 
