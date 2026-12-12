@@ -89,7 +89,9 @@ restore_failed() {
 postgres_script="$container_helpers"'
 server=postgres
 ready() {
-	pg_isready -q
+	# The image entrypoint briefly runs a socket-only server during initdb.
+	# Probing over TCP ignores that one and only matches the real server.
+	pg_isready -q --host=127.0.0.1
 }
 
 if [ -n "${DB_USER:-}" ]; then
