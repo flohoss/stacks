@@ -264,6 +264,15 @@ case $engine in
 		fi
 		script=$postgres_script
 		;;
+	postgis)
+		image=${image:-postgis/postgis:17-3.5-alpine@sha256:894f570c0cf0664ed5576a8fd5d5bfb8fb1b19d592885b686c3a88c8bd90c41f}
+		datadir=${datadir:-/var/lib/postgresql/data}
+		if [ -n "$owner" ]; then
+			[ -n "$user" ] || user=$(container_env "$owner" POSTGRES_USER)
+			[ -n "$password" ] || password=$(container_env "$owner" POSTGRES_PASSWORD)
+		fi
+		script=$postgres_script
+		;;
 	mariadb)
 		image=${image:-mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738}
 		datadir=${datadir:-/var/lib/mysql}
