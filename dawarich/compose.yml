@@ -74,8 +74,8 @@ services:
       - traefik.http.routers.dawarich.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.dawarich.tls=true
       - traefik.http.routers.dawarich.tls.certresolver=${CERTRESOLVER:-hetzner}
-    expose:
-      - 3000
+    ports:
+      - '${HOST_BINDING:-127.0.0.1:3000}:3000'
     networks:
       - proxy
       - net
