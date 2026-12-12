@@ -69,9 +69,15 @@ services:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/dawarich.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:3000}:3000'
+      - traefik.enable=true
+      - traefik.http.routers.dawarich.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.dawarich.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
+      - traefik.http.routers.dawarich.tls=true
+      - traefik.http.routers.dawarich.tls.certresolver=${CERTRESOLVER:-hetzner}
+    expose:
+      - 3000
     networks:
+      - proxy
       - net
 
   db:
@@ -167,6 +173,8 @@ services:
       - net
 
 networks:
+  proxy:
+    external: true
   net:
     external: false
 
