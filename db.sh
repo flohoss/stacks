@@ -1,3 +1,4 @@
+```sh
 #!/bin/sh
 set -eu
 
@@ -9,28 +10,15 @@ Dumps or restores a database volume with plain Docker, so neither the compose
 project nor the stack definition is needed. Plain .sql and gzip-compressed
 .sql.gz dumps are both supported.
 
-The database image, user and data directory are read from the container that owns
-the volume, so they keep matching the stack. Backup reuses that container when it
-is running, restore always starts a temporary server on the volume.
-
-Stop the database container (or its stack) before restoring. Containers that
-only mount the volume, such as a Dockhand volume browser or a backup sidecar, are
-ignored.
-
 Options:
   --volume <name>                    Docker volume holding the data (required)
   --file <path>                      Dump file (required)
-  --engine <postgres|mariadb>        Database engine (default: postgres)
-  --image <ref>                      Database image (default: owning container image)
-  --user <name>                      Database user (default: owning container env)
-  --password <password>              Database password (default: owning container env)
+  --engine <postgres|postgis|mariadb>
+  --image <ref>                      Database image
+  --user <name>                      Database user
+  --password <password>              Database password
   --datadir <path>                   Data directory inside the volume
   -h, --help                         Show this help
-
-Examples:
-  ./db.sh backup  --volume immich_db --file ./immich.sql.gz
-  ./db.sh restore --volume immich_db --file ./immich.sql.gz
-  ./db.sh restore --volume seafile_db --engine mariadb --file ./seafile.sql
 EOF
 }
 
@@ -39,17 +27,14 @@ fail() {
 	exit 1
 }
 
-# Runs inside the database container. ACTION selects backup or restore, the
-# engine part below fills in the variables. Dumps are written to /tmp/dump.sql
-# first, so a failed dump is reported instead of leaving a truncated backup.
 container_helpers='
 server_pid=
 trap stop_server EXIT INT TERM
 
 stop_server() {
 	if [ -n "$server_pid" ]; then
-		kill "$server_pid" 2>/dev/null
-		wait "$server_pid" 2>/dev/null
+		kill "$server_pid" 2>/dev/null || :
+		wait "$server_pid" 2>/dev/null || :
 	fi
 }
 
@@ -57,14 +42,17 @@ start_server() {
 	echo "starting a temporary $server server" >&2
 	docker-entrypoint.sh "$server" >/tmp/server.log 2>&1 &
 	server_pid=$!
+
 	attempt=0
 	until ready; do
 		attempt=$((attempt + 1))
+
 		if [ "$attempt" -ge 60 ]; then
 			echo "timed out waiting for $server" >&2
 			cat /tmp/server.log >&2
 			exit 1
 		fi
+
 		sleep 1
 	done
 }
@@ -75,6 +63,7 @@ emit_dump() {
 	else
 		cat /tmp/dump.sql
 	fi
+
 	rm -f /tmp/dump.sql
 }
 
@@ -91,9 +80,8 @@ restore_failed() {
 
 postgres_script="$container_helpers"'
 server=postgres
+
 ready() {
-	# The image entrypoint briefly runs a socket-only server during initdb.
-	# Probing over TCP ignores that one and only matches the real server.
 	pg_isready -q --host=127.0.0.1
 }
 
@@ -105,11 +93,13 @@ else
 	PGUSER=postgres
 fi
 export PGUSER
+
 if [ -n "${DB_PASSWORD:-}" ]; then
 	PGPASSWORD=$DB_PASSWORD
 elif [ -n "${POSTGRES_PASSWORD:-}" ]; then
 	PGPASSWORD=$POSTGRES_PASSWORD
 fi
+
 if [ -n "${PGPASSWORD:-}" ]; then
 	export PGPASSWORD
 fi
@@ -123,22 +113,25 @@ backup)
 restore)
 	cat >/tmp/dump.sql || dump_failed
 	start_server
-	# The dump drops and recreates every role, including the one this session
-	# runs as. Postgres refuses both statements, so every replay logs
-	# "current user cannot be dropped" and a duplicate CREATE ROLE. Dropping
-	# those lines keeps the output clean and any remaining ERROR meaningful.
+
 	grep -vxF \
 		-e "DROP ROLE IF EXISTS $PGUSER;" \
 		-e "DROP ROLE IF EXISTS \"$PGUSER\";" \
 		-e "CREATE ROLE $PGUSER;" \
 		-e "CREATE ROLE \"$PGUSER\";" \
 		/tmp/dump.sql >/tmp/dump.filtered.sql
-	psql -q --dbname=postgres < /tmp/dump.filtered.sql 2>/tmp/restore.err
-	psql_status=$?
+
+	psql -q --dbname=postgres < /tmp/dump.filtered.sql 2>/tmp/restore.err || {
+		cat /tmp/restore.err >&2
+		restore_failed
+	}
+
 	cat /tmp/restore.err >&2
-	[ "$psql_status" -eq 0 ] || restore_failed
-	# psql exits 0 even when statements fail, so scan the errors that remain.
-	grep -q -E "^ERROR:|^FATAL:" /tmp/restore.err && restore_failed
+
+	if grep -q -E "^ERROR:|^FATAL:" /tmp/restore.err; then
+		restore_failed
+	fi
+
 	rm -f /tmp/dump.sql /tmp/dump.filtered.sql /tmp/restore.err
 	;;
 *)
@@ -150,6 +143,7 @@ esac
 
 mariadb_script="$container_helpers"'
 server=mariadbd
+
 ready() {
 	mariadb-admin ping --host=127.0.0.1 >/dev/null 2>&1
 }
@@ -159,6 +153,7 @@ if [ -n "${DB_USER:-}" ]; then
 else
 	db_user=root
 fi
+
 if [ -n "${DB_PASSWORD:-}" ]; then
 	MYSQL_PWD=$DB_PASSWORD
 	export MYSQL_PWD
@@ -167,7 +162,8 @@ fi
 case $ACTION in
 backup)
 	ready || start_server
-	mariadb-dump --all-databases --single-transaction --quick --lock-tables=false --user="$db_user" >/tmp/dump.sql || dump_failed
+	mariadb-dump --all-databases --single-transaction --quick \
+		--lock-tables=false --user="$db_user" >/tmp/dump.sql || dump_failed
 	emit_dump
 	;;
 restore)
@@ -183,7 +179,8 @@ esac
 '
 
 container_env() {
-	docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" | sed -n "s/^$2=//p" | head -n 1
+	docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" |
+		sed -n "s/^$2=//p" | head -n 1
 }
 
 command=${1:-}
@@ -199,42 +196,37 @@ datadir=
 
 while [ $# -gt 0 ]; do
 	case $1 in
-		--engine) engine=$2; shift 2 ;;
-		--volume) volume=$2; shift 2 ;;
-		--file) file=$2; shift 2 ;;
-		--image) image=$2; shift 2 ;;
-		--user) user=$2; shift 2 ;;
-		--password) password=$2; shift 2 ;;
-		--datadir) datadir=$2; shift 2 ;;
-		-h | --help)
-			usage
-			exit 0
-			;;
+		--engine) [ $# -ge 2 ] || fail "missing value for --engine"; engine=$2; shift 2 ;;
+		--volume) [ $# -ge 2 ] || fail "missing value for --volume"; volume=$2; shift 2 ;;
+		--file) [ $# -ge 2 ] || fail "missing value for --file"; file=$2; shift 2 ;;
+		--image) [ $# -ge 2 ] || fail "missing value for --image"; image=$2; shift 2 ;;
+		--user) [ $# -ge 2 ] || fail "missing value for --user"; user=$2; shift 2 ;;
+		--password) [ $# -ge 2 ] || fail "missing value for --password"; password=$2; shift 2 ;;
+		--datadir) [ $# -ge 2 ] || fail "missing value for --datadir"; datadir=$2; shift 2 ;;
+		-h | --help) usage; exit 0 ;;
 		*) fail "unknown argument '$1'" ;;
 	esac
 done
 
 case $command in
 	backup | restore) ;;
-	-h | --help | '')
-		usage
-		exit 0
-		;;
-	*) fail "unknown command '$command' (expected backup or restore)" ;;
+	-h | --help | '') usage; exit 0 ;;
+	*) fail "unknown command '$command'" ;;
 esac
 
 [ -n "$volume" ] || fail "--volume is required"
 [ -n "$file" ] || fail "--file is required"
-docker volume inspect "$volume" >/dev/null 2>&1 || fail "no such docker volume '$volume'"
 
-# A container that merely mounts the volume is not the database that owns it:
-# Dockhand's volume browser and backup sidecars mount stacks' volumes too. The
-# image or the mount destination has to look like a database.
+docker volume inspect "$volume" >/dev/null 2>&1 ||
+	fail "no such docker volume '$volume'"
+
 is_database_container() {
 	case $(docker inspect -f '{{.Config.Image}}' "$1") in
 		*postgres* | *mariadb* | *mysql* | *percona* | *timescale*) return 0 ;;
 	esac
-	docker inspect -f '{{range .Mounts}}{{.Destination}}{{println}}{{end}}' "$1" | grep -qE '^/var/lib/(postgresql|mysql|mariadb)'
+
+	docker inspect -f '{{range .Mounts}}{{.Destination}}{{println}}{{end}}' "$1" |
+		grep -qE '^/var/lib/(postgresql|mysql|mariadb)'
 }
 
 owner=
@@ -246,13 +238,22 @@ for candidate in $(docker ps -aq --filter "volume=$volume"); do
 done
 
 running=
+
 if [ -n "$owner" ]; then
 	docker ps -q --filter "id=$owner" | grep -q . && running=$owner
-	[ -n "$image" ] || image=$(docker inspect -f '{{.Config.Image}}' "$owner")
+
+	[ -n "$image" ] ||
+		image=$(docker inspect -f '{{.Config.Image}}' "$owner")
+
 	if [ -z "$datadir" ]; then
-		datadir=$(docker inspect -f '{{range .Mounts}}{{.Name}} {{.Destination}}{{println}}{{end}}' "$owner" | sed -n "s/^$volume //p" | head -n 1)
+		datadir=$(
+			docker inspect -f '{{range .Mounts}}{{.Name}} {{.Destination}}{{println}}{{end}}' "$owner" |
+				sed -n "s/^$volume //p" | head -n 1
+		)
 	fi
 fi
+
+pg_initialize=
 
 case $engine in
 	postgres)
@@ -281,22 +282,24 @@ case $engine in
 		fi
 		script=$mariadb_script
 		;;
-	*) fail "unknown engine '$engine' (expected postgres or mariadb)" ;;
+	*)
+		fail "unknown engine '$engine' (expected postgres, postgis or mariadb)"
+		;;
 esac
+
 mount_path=$datadir
 
-# Without an owning container there is no POSTGRES_USER and no POSTGRES_PASSWORD
-# to inherit. An empty volume also has no cluster, so the temporary container
-# would have to run initdb and refuses to do so without a superuser password.
-pg_initialize=
-if [ "$engine" = postgres ] && [ -z "$owner" ]; then
-	docker run --rm -v "$volume:$mount_path" --entrypoint sh "$image" -c "test -f '$mount_path/PG_VERSION'" >/dev/null 2>&1 || pg_initialize=1
+if [ "$engine" != mariadb ] && [ -z "$owner" ]; then
+	docker run --rm -v "$volume:$mount_path" --entrypoint sh "$image" \
+		-c "test -f '$mount_path/PG_VERSION'" >/dev/null 2>&1 ||
+		pg_initialize=1
 fi
 
 if [ -n "$pg_initialize" ]; then
 	user=${user:-postgres}
-	[ -n "$password" ] || password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
-elif [ "$engine" = postgres ] && [ -z "$owner" ] && [ -z "$user" ]; then
+	[ -n "$password" ] ||
+		password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+elif [ "$engine" != mariadb ] && [ -z "$owner" ] && [ -z "$user" ]; then
 	echo "warning: no container owns '$volume', so its database role is unknown; pass --user if it is not 'postgres'" >&2
 fi
 
@@ -305,22 +308,36 @@ case $file in
 	*) file="$(pwd)/$file" ;;
 esac
 
-env_args=
-[ -n "$user" ] && env_args="$env_args -e DB_USER=$user"
-[ -n "$password" ] && env_args="$env_args -e DB_PASSWORD=$password"
-if [ "$engine" = mariadb ] && [ -z "$password" ]; then
-	env_args="$env_args -e MYSQL_ALLOW_EMPTY_PASSWORD=1"
-fi
-[ -z "$pg_initialize" ] || env_args="$env_args -e POSTGRES_USER=$user -e POSTGRES_PASSWORD=$password"
-[ "${file%.gz}" = "$file" ] || env_args="$env_args -e DB_COMPRESS=1"
-
 run_script() {
+	action=$1
+
 	if [ -n "$running" ]; then
-		# shellcheck disable=SC2086
-		docker exec -i -e "ACTION=$1" $env_args "$running" sh -c "$script"
+		set -- docker exec -i
 	else
-		# shellcheck disable=SC2086
-		docker run --rm -i -v "$volume:$mount_path" -e "ACTION=$1" $env_args --entrypoint sh "$image" -c "$script"
+		set -- docker run --rm -i -v "$volume:$mount_path" --entrypoint sh
+	fi
+
+	set -- "$@" -e "ACTION=$action"
+
+	[ -z "$user" ] || set -- "$@" -e "DB_USER=$user"
+	[ -z "$password" ] || set -- "$@" -e "DB_PASSWORD=$password"
+
+	if [ "$engine" = mariadb ] && [ -z "$password" ]; then
+		set -- "$@" -e MYSQL_ALLOW_EMPTY_PASSWORD=1
+	fi
+
+	if [ -n "$pg_initialize" ]; then
+		set -- "$@" -e "POSTGRES_USER=$user" -e "POSTGRES_PASSWORD=$password"
+	fi
+
+	if [ "${file%.gz}" != "$file" ]; then
+		set -- "$@" -e DB_COMPRESS=1
+	fi
+
+	if [ -n "$running" ]; then
+		"$@" "$running" sh -c "$script"
+	else
+		"$@" "$image" -c "$script"
 	fi
 }
 
@@ -330,30 +347,37 @@ if [ "$command" = backup ]; then
 	else
 		echo "Dumping '$volume' through a temporary $image container"
 	fi
+
 	if run_script backup >"$file"; then
 		echo "Backup written to $file"
 	else
 		rm -f "$file"
 		fail "backup failed, removed '$file'"
 	fi
+
 	exit 0
 fi
 
-[ -z "$running" ] || fail "'$volume' is still used by container $(docker inspect -f '{{.Name}}' "$running" | sed 's|^/||') ($running); stop it first"
+[ -z "$running" ] ||
+	fail "'$volume' is still used by container $(docker inspect -f '{{.Name}}' "$running" | sed 's|^/||') ($running); stop it first"
+
 [ -f "$file" ] || fail "no such file '$file'"
 [ -s "$file" ] || fail "'$file' is empty"
 
-# psql and mariadb exit successfully on empty input, so a dump without any
-# statement would be reported as restored without touching the volume. The
-# first block is enough to tell a dump from an empty or unrelated file.
 sql_statement='^[[:space:]]*(/\*!|CREATE|ALTER|DROP|INSERT|COPY|SELECT|SET|USE|LOCK|UNLOCK|GRANT|REVOKE|\\)'
+
 if [ "${file%.gz}" = "$file" ]; then
 	probe=$(head -c 65536 "$file")
 else
-	gzip -t "$file" 2>/dev/null || fail "'$file' is not a valid gzip archive"
-	probe=$(gunzip -c "$file" 2>/dev/null | head -c 65536)
+	gzip -t "$file" 2>/dev/null ||
+		fail "'$file' is not a valid gzip archive"
+
+	probe=$(gunzip -c "$file" 2>/dev/null | head -c 65536 || :)
 fi
-printf '%s\n' "$probe" | grep -qE "$sql_statement" || fail "no SQL statements in '$file'"
+
+printf '%s\n' "$probe" |
+	grep -qiE "$sql_statement" ||
+	fail "no SQL statements in '$file'"
 
 echo "Restoring '$file' into '$volume' with a temporary $image container"
 
@@ -364,3 +388,4 @@ else
 fi | run_script restore || fail "restore failed"
 
 echo "Restore completed"
+```	
