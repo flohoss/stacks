@@ -296,6 +296,20 @@ fi
 
 [ -z "$running" ] || fail "'$volume' is still used by container $running; stop the stack first"
 [ -f "$file" ] || fail "no such file '$file'"
+[ -s "$file" ] || fail "'$file' is empty"
+
+# psql and mariadb exit successfully on empty input, so a dump without any
+# statement would be reported as restored without touching the volume. The
+# first block is enough to tell a dump from an empty or unrelated file.
+sql_statement='^[[:space:]]*(/\*!|CREATE|ALTER|DROP|INSERT|COPY|SELECT|SET|USE|LOCK|UNLOCK|GRANT|REVOKE|\\)'
+if [ "${file%.gz}" = "$file" ]; then
+	probe=$(head -c 65536 "$file")
+else
+	gzip -t "$file" 2>/dev/null || fail "'$file' is not a valid gzip archive"
+	probe=$(gunzip -c "$file" 2>/dev/null | head -c 65536)
+fi
+printf '%s\n' "$probe" | grep -qE "$sql_statement" || fail "no SQL statements in '$file'"
+
 echo "Restoring '$file' into '$volume' with a temporary $image container"
 
 if [ "${file%.gz}" = "$file" ]; then
