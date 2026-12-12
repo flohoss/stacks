@@ -42,9 +42,15 @@ services:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/outline.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:3000}:3000'
+      - traefik.enable=true
+      - traefik.http.routers.outline.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.outline.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.outline.tls=true
+      - traefik.http.routers.outline.tls.certresolver=${CERTRESOLVER:-hetzner}
+    expose:
+      - 3000
     networks:
+      - proxy
       - net
 
   db:
@@ -104,6 +110,8 @@ services:
       - net
 
 networks:
+  proxy:
+    external: true
   net:
     external: false
 
