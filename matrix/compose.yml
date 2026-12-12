@@ -25,11 +25,17 @@ services:
       - ${DIRECTORY}:/data
     labels:
       - net.unraid.docker.managed=composeman
-      - net.unraid.docker.webui=http://${HOST_BINDING:-localhost:8008}
+      - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/matrix.webp
-    ports:
-      - '${HOST_BINDING:-127.0.0.1:8008}:8008'
+      - traefik.enable=true
+      - traefik.http.routers.matrix.rule=Host(`${DOMAIN}`)
+      - traefik.http.routers.matrix.entrypoints=https-${ENTRYPOINT:-local}
+      - traefik.http.routers.matrix.tls=true
+      - traefik.http.routers.matrix.tls.certresolver=${CERTRESOLVER:-hetzner}
+    expose:
+      - 8008
     networks:
+      - proxy
       - net
 
   db:
@@ -164,6 +170,8 @@ services:
       - net
 
 networks:
+  proxy:
+    external: true
   net:
     external: false
 
