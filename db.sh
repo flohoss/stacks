@@ -1,4 +1,3 @@
-```sh
 #!/bin/sh
 set -eu
 
@@ -388,4 +387,3 @@ else
 fi | run_script restore || fail "restore failed"
 
 echo "Restore completed"
-```	
