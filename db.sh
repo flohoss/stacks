@@ -238,6 +238,21 @@ case $engine in
 esac
 mount_path=$datadir
 
+# Without an owning container there is no POSTGRES_USER and no POSTGRES_PASSWORD
+# to inherit. An empty volume also has no cluster, so the temporary container
+# would have to run initdb and refuses to do so without a superuser password.
+pg_initialize=
+if [ "$engine" = postgres ] && [ -z "$owner" ]; then
+	docker run --rm -v "$volume:$mount_path" --entrypoint sh "$image" -c "test -f '$mount_path/PG_VERSION'" >/dev/null 2>&1 || pg_initialize=1
+fi
+
+if [ -n "$pg_initialize" ]; then
+	user=${user:-postgres}
+	[ -n "$password" ] || password=$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')
+elif [ "$engine" = postgres ] && [ -z "$owner" ] && [ -z "$user" ]; then
+	echo "warning: no container owns '$volume', so its database role is unknown; pass --user if it is not 'postgres'" >&2
+fi
+
 case $file in
 	/*) ;;
 	*) file="$(pwd)/$file" ;;
@@ -249,6 +264,7 @@ env_args=
 if [ "$engine" = mariadb ] && [ -z "$password" ]; then
 	env_args="$env_args -e MYSQL_ALLOW_EMPTY_PASSWORD=1"
 fi
+[ -z "$pg_initialize" ] || env_args="$env_args -e POSTGRES_USER=$user -e POSTGRES_PASSWORD=$password"
 [ "${file%.gz}" = "$file" ] || env_args="$env_args -e DB_COMPRESS=1"
 
 run_script() {
