@@ -71,6 +71,13 @@
       "depNameTemplate": "maxlerebourg/crowdsec-bouncer-traefik-plugin",
       "datasourceTemplate": "github-releases",
       "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "description": "Track the digest-pinned fallback database images in the backup script",
+      "managerFilePatterns": ["(^|/)db.sh$"],
+      "matchStrings": ["image=\\$\\{image:-(?<depName>postgres|mariadb):(?<currentValue>[0-9.]+)@(?<currentDigest>sha256:[0-9a-f]{64})\\}"],
+      "datasourceTemplate": "docker"
     }
   ]
 }

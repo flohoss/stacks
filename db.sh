@@ -17,7 +17,7 @@ stack before restoring.
 Options:
   --volume <name>                    Docker volume holding the data (required)
   --file <path>                      Dump file (required)
-  --engine <postgres|mysql|mariadb>  Database engine (default: postgres)
+  --engine <postgres|mariadb>        Database engine (default: postgres)
   --image <ref>                      Database image (default: owning container image)
   --user <name>                      Database user (default: owning container env)
   --password <password>              Database password (default: owning container env)
@@ -161,40 +161,6 @@ restore)
 esac
 '
 
-mysql_script="$container_helpers"'
-server=mysqld
-ready() {
-	mysqladmin ping --host=127.0.0.1 >/dev/null 2>&1
-}
-
-if [ -n "${DB_USER:-}" ]; then
-	db_user=$DB_USER
-else
-	db_user=root
-fi
-if [ -n "${DB_PASSWORD:-}" ]; then
-	MYSQL_PWD=$DB_PASSWORD
-	export MYSQL_PWD
-fi
-
-case $ACTION in
-backup)
-	ready || start_server
-	mysqldump --all-databases --single-transaction --quick --lock-tables=false --user="$db_user" >/tmp/dump.sql || dump_failed
-	emit_dump
-	;;
-restore)
-	cat >/tmp/dump.sql || dump_failed
-	start_server
-	mysql --host=127.0.0.1 --user="$db_user" < /tmp/dump.sql || restore_failed
-	;;
-*)
-	echo "unknown action $ACTION" >&2
-	exit 1
-	;;
-esac
-'
-
 container_env() {
 	docker inspect -f '{{range .Config.Env}}{{println .}}{{end}}' "$1" | sed -n "s/^$2=//p" | head -n 1
 }
@@ -252,7 +218,7 @@ fi
 
 case $engine in
 	postgres)
-		image=${image:-postgres:17}
+		image=${image:-postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9}
 		datadir=${datadir:-/var/lib/postgresql/data}
 		if [ -n "$owner" ]; then
 			[ -n "$user" ] || user=$(container_env "$owner" POSTGRES_USER)
@@ -261,22 +227,14 @@ case $engine in
 		script=$postgres_script
 		;;
 	mariadb)
-		image=${image:-mariadb:latest}
+		image=${image:-mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738}
 		datadir=${datadir:-/var/lib/mysql}
 		if [ -n "$owner" ]; then
 			[ -n "$password" ] || password=$(container_env "$owner" MARIADB_ROOT_PASSWORD)
 		fi
 		script=$mariadb_script
 		;;
-	mysql)
-		image=${image:-mysql:latest}
-		datadir=${datadir:-/var/lib/mysql}
-		if [ -n "$owner" ]; then
-			[ -n "$password" ] || password=$(container_env "$owner" MYSQL_ROOT_PASSWORD)
-		fi
-		script=$mysql_script
-		;;
-	*) fail "unknown engine '$engine' (expected postgres, mysql or mariadb)" ;;
+	*) fail "unknown engine '$engine' (expected postgres or mariadb)" ;;
 esac
 mount_path=$datadir
 
@@ -288,7 +246,7 @@ esac
 env_args=
 [ -n "$user" ] && env_args="$env_args -e DB_USER=$user"
 [ -n "$password" ] && env_args="$env_args -e DB_PASSWORD=$password"
-if [ "$engine" != postgres ] && [ -z "$password" ]; then
+if [ "$engine" = mariadb ] && [ -z "$password" ]; then
 	env_args="$env_args -e MYSQL_ALLOW_EMPTY_PASSWORD=1"
 fi
 [ "${file%.gz}" = "$file" ] || env_args="$env_args -e DB_COMPRESS=1"

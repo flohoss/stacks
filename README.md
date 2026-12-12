@@ -32,7 +32,7 @@ Published application ports default to `127.0.0.1`. Set `HOST_BINDING` to a host
 
 ## Notes
 
-- All PostgreSQL, Redis and MariaDB images use a pinned major version
+- All PostgreSQL, Redis and MariaDB images use a pinned major version; the `db.sh` fallbacks are tracked by Renovate too
 - All images use digest pinning for reproducible deployments
 - Dependencies have healthchecks where needed, and dependent services wait for them to become healthy
 
