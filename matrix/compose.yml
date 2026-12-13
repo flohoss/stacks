@@ -24,6 +24,7 @@ services:
     volumes:
       - ${DIRECTORY}:/data
     labels:
+      - backup.stop=${BACKUP_TARGET:-matrix}
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/matrix.webp

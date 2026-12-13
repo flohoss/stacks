@@ -30,6 +30,7 @@ services:
       - ${DATA_DIR}:/data
       - /etc/localtime:/etc/localtime:ro
     labels:
+      - backup.stop=${BACKUP_TARGET:-immich}
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/immich.webp

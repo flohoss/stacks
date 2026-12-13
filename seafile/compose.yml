@@ -52,6 +52,7 @@ services:
     volumes:
       - ${DIRECTORY}/shared:/shared
     labels:
+      - backup.stop=${BACKUP_TARGET:-seafile}
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp

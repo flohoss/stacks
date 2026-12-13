@@ -66,6 +66,7 @@ services:
       - ${DIRECTORY}/storage:/var/app/storage
       - ${DIRECTORY}/watched:/var/app/tmp/imports/watched
     labels:
+      - backup.stop=${BACKUP_TARGET:-dawarich}
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/dawarich.webp
