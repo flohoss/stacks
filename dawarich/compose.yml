@@ -163,7 +163,7 @@ services:
       APPRISE_URLS: ${APPRISE_URLS:-}
       TZ: ${TZ:-Europe/Berlin}
     volumes:
-      - photon:/photon/data
+      - ${PHOTON_DIRECTORY}/photon:/photon/data
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/dawarich.webp
@@ -181,4 +181,3 @@ networks:
 volumes:
   db: {}
   redis: {}
-  photon: {}
