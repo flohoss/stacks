@@ -28,6 +28,11 @@
     },
     {
       "matchDatasources": ["docker"],
+      "matchPackageNames": ["postgis/postgis"],
+      "allowedVersions": "17-3\\.x-alpine"
+    },
+    {
+      "matchDatasources": ["docker"],
       "matchPackageNames": ["netbirdio/dashboard", "netbirdio/netbird-server", "netbirdio/reverse-proxy"],
       "groupName": "NetBird"
     },
@@ -76,7 +81,7 @@
       "customType": "regex",
       "description": "Track the digest-pinned fallback database images in the backup script",
       "managerFilePatterns": ["(^|/)db.sh$"],
-      "matchStrings": ["image=\\$\\{image:-(?<depName>postgres|mariadb):(?<currentValue>[0-9.]+)@(?<currentDigest>sha256:[0-9a-f]{64})\\}"],
+      "matchStrings": ["image=\\$\\{image:-(?<depName>[a-z0-9._/-]+):(?<currentValue>[0-9][0-9a-zA-Z._-]*)@(?<currentDigest>sha256:[0-9a-f]{64})\\}"],
       "datasourceTemplate": "docker"
     }
   ]

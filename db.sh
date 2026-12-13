@@ -12,12 +12,18 @@ project nor the stack definition is needed. Plain .sql and gzip-compressed
 Options:
   --volume <name>                    Docker volume holding the data (required)
   --file <path>                      Dump file (required)
-  --engine <postgres|postgis|mariadb>
-  --image <ref>                      Database image
-  --user <name>                      Database user
-  --password <password>              Database password
+  --engine <name>                    postgres, postgis or mariadb (default: postgres)
+  --image <ref>                      Database image (default: owning container image)
+  --user <name>                      Database user (default: owning container env)
+  --password <password>              Database password (default: owning container env)
   --datadir <path>                   Data directory inside the volume
   -h, --help                         Show this help
+
+Examples:
+  ./db.sh backup  --volume immich_db --file ./immich.sql.gz
+  ./db.sh restore --volume immich_db --file ./immich.sql.gz
+  ./db.sh restore --volume dawarich_db --engine postgis --file ./dawarich.sql.gz
+  ./db.sh restore --volume seafile_db --engine mariadb --file ./seafile.sql
 EOF
 }
 
@@ -112,6 +118,10 @@ backup)
 restore)
 	cat >/tmp/dump.sql || dump_failed
 	start_server
+
+	# Images such as postgis ship extra template databases. Their datistemplate
+	# flag makes DROP DATABASE fail, but the dump needs to drop and recreate it.
+	psql -q --dbname=postgres -c "UPDATE pg_catalog.pg_database SET datistemplate = false WHERE datistemplate AND datname NOT IN (\$\$template0\$\$, \$\$template1\$\$);" >/dev/null 2>&1 || :
 
 	grep -vxF \
 		-e "DROP ROLE IF EXISTS $PGUSER;" \
