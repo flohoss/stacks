@@ -35,6 +35,7 @@ services:
       - 8090
     networks:
       - ops
+      - net
 
   agent:
     image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
@@ -62,7 +63,15 @@ services:
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/beszel.webp
+    networks:
+      - net
 
 networks:
   ops:
     external: true
+  net:
+    external: false
+    ipam:
+      config:
+        - subnet: 10.214.24.0/24
+          gateway: 10.214.24.1
