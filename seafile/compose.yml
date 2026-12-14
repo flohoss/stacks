@@ -266,6 +266,10 @@ services:
 networks:
   net:
     external: false
+    ipam:
+      config:
+        - subnet: 10.214.23.0/24
+          gateway: 10.214.23.1
   cloud:
     external: true
 

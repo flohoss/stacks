@@ -120,6 +120,10 @@ networks:
     external: true
   net:
     external: false
+    ipam:
+      config:
+        - subnet: 10.214.29.0/24
+          gateway: 10.214.29.1
 
 volumes:
   db: {}
