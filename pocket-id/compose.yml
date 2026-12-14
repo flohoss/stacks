@@ -30,6 +30,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/pocket-id.webp
       - traefik.enable=true
+      - traefik.docker.network=pocket-id
       - traefik.http.routers.pocket-id.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.pocket-id.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.pocket-id.tls=true
@@ -37,8 +38,8 @@ services:
     expose:
       - 1411
     networks:
-      - proxy
+      - pocket-id
 
 networks:
-  proxy:
+  pocket-id:
     external: true

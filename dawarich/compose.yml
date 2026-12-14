@@ -71,6 +71,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/dawarich.webp
       - traefik.enable=true
+      - traefik.docker.network=dawarich
       - traefik.http.routers.dawarich.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.dawarich.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.dawarich.tls=true
@@ -78,8 +79,8 @@ services:
     expose:
       - 3000
     networks:
-      - proxy
       - net
+      - dawarich
 
   db:
     image: postgis/postgis:17-3.5-alpine@sha256:894f570c0cf0664ed5576a8fd5d5bfb8fb1b19d592885b686c3a88c8bd90c41f
@@ -174,7 +175,7 @@ services:
       - net
 
 networks:
-  proxy:
+  dawarich:
     external: true
   net:
     external: false

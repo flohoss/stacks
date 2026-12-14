@@ -33,6 +33,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/pocketbase.webp
       - traefik.enable=true
+      - traefik.docker.network=mittagskarte
       - traefik.http.routers.mittagskarte.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.mittagskarte.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.mittagskarte.tls=true
@@ -40,8 +41,8 @@ services:
     expose:
       - 8090
     networks:
-      - proxy
+      - mittagskarte
 
 networks:
-  proxy:
+  mittagskarte:
     external: true

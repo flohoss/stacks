@@ -26,6 +26,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/beszel.webp
       - traefik.enable=true
+      - traefik.docker.network=ops
       - traefik.http.routers.beszel.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.beszel.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.beszel.tls=true
@@ -33,7 +34,7 @@ services:
     expose:
       - 8090
     networks:
-      - proxy
+      - ops
 
   agent:
     image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
@@ -63,5 +64,5 @@ services:
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/beszel.webp
 
 networks:
-  proxy:
+  ops:
     external: true

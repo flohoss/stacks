@@ -57,6 +57,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
+      - traefik.docker.network=cloud
       - traefik.http.routers.seafile.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.seafile.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.seafile.tls=true
@@ -67,7 +68,7 @@ services:
       - 80
     networks:
       - net
-      - proxy
+      - cloud
 
   seadoc:
     image: seafileltd/sdoc-server:3.0.11@sha256:5c2a62b0c483d0fef7cd79f7e797f019580978521fefb4988eca521f9083bc84
@@ -101,6 +102,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}/sdoc-server
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
+      - traefik.docker.network=cloud
       - traefik.http.routers.seadoc.rule=Host(`${DOMAIN}`) && PathPrefix(`/sdoc-server`)
       - traefik.http.routers.seadoc.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.seadoc.tls=true
@@ -119,7 +121,7 @@ services:
       - 80
     networks:
       - net
-      - proxy
+      - cloud
 
   notification:
     image: seafileltd/notification-server:14.0.12@sha256:1ee24c9b76d97a4a2d766676add22699377f63cddb1a3f0a532ec13b1699a265
@@ -153,6 +155,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}/notification
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/seafile.webp
       - traefik.enable=true
+      - traefik.docker.network=cloud
       - traefik.http.routers.notification.rule=Host(`${DOMAIN}`) && PathPrefix(`/notification`)
       - traefik.http.routers.notification.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.notification.tls=true
@@ -163,7 +166,7 @@ services:
       - 8083
     networks:
       - net
-      - proxy
+      - cloud
 
   onlyoffice:
     image: onlyoffice/documentserver:10.0.0@sha256:ca17889f10b11141cc6441836aebdd2835cf3e1b49681b2fd6e155c94b7850b3
@@ -188,6 +191,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}/oods
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/onlyoffice.webp
       - traefik.enable=true
+      - traefik.docker.network=cloud
       - traefik.http.routers.onlyoffice.rule=Host(`${DOMAIN}`) && PathPrefix(`/oods`)
       - traefik.http.routers.onlyoffice.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.onlyoffice.tls=true
@@ -200,7 +204,7 @@ services:
     expose:
       - 80
     networks:
-      - proxy
+      - cloud
 
   db:
     image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
@@ -262,7 +266,7 @@ services:
 networks:
   net:
     external: false
-  proxy:
+  cloud:
     external: true
 
 volumes:

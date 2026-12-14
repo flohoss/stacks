@@ -23,6 +23,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/esphome.webp
       - traefik.enable=true
+      - traefik.docker.network=esphome
       - traefik.http.routers.esphome.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.esphome.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.esphome.tls=true
@@ -32,8 +33,8 @@ services:
     ports:
       - 6055:6055
     networks:
-      - proxy
+      - esphome
 
 networks:
-  proxy:
+  esphome:
     external: true

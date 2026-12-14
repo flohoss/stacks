@@ -35,6 +35,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/immich.webp
       - traefik.enable=true
+      - traefik.docker.network=immich
       - traefik.http.routers.immich.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.immich.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.immich.tls=true
@@ -42,8 +43,8 @@ services:
     expose:
       - 2283
     networks:
-      - proxy
       - net
+      - immich
 
   machine-learning:
     image: ghcr.io/immich-app/immich-machine-learning:v3.4.1-openvino@sha256:97f60b06c5938c326d3ba416bcf24bc94d233f34554c05f3b76336f98ffd5ea9
@@ -127,7 +128,7 @@ services:
       - net
 
 networks:
-  proxy:
+  immich:
     external: true
   net:
     external: false

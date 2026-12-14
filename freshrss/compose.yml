@@ -23,7 +23,7 @@ services:
       OIDC_SCOPES: openid email profile
       OIDC_X_FORWARDED_HEADERS: X-Forwarded-Proto X-Forwarded-Host
       OIDC_REMOTE_USER_CLAIM: preferred_username
-      INTERNAL_HOST_ALLOWLIST: ${INTERNAL_HOST_ALLOWLIST:-*}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-10.213.37.0/24}
       LISTEN: 0.0.0.0:80
     volumes:
       - ${DIRECTORY}/data:/var/www/FreshRSS/data
@@ -33,6 +33,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/freshrss.webp
       - traefik.enable=true
+      - traefik.docker.network=freshrss
       - traefik.http.routers.freshrss.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.freshrss.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.freshrss.tls=true
@@ -40,8 +41,8 @@ services:
     expose:
       - 80
     networks:
-      - proxy
+      - freshrss
 
 networks:
-  proxy:
+  freshrss:
     external: true

@@ -21,6 +21,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/memos.webp
       - traefik.enable=true
+      - traefik.docker.network=docs
       - traefik.http.routers.memos.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.memos.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.memos.tls=true
@@ -28,8 +29,8 @@ services:
     expose:
       - 5230
     networks:
-      - proxy
+      - docs
 
 networks:
-  proxy:
+  docs:
     external: true

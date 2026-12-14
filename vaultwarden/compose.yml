@@ -20,6 +20,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/vaultwarden.webp
       - traefik.enable=true
+      - traefik.docker.network=vaultwarden
       - traefik.http.routers.vaultwarden.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.vaultwarden.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.vaultwarden.tls=true
@@ -27,8 +28,8 @@ services:
     expose:
       - 80
     networks:
-      - proxy
+      - vaultwarden
 
 networks:
-  proxy:
+  vaultwarden:
     external: true

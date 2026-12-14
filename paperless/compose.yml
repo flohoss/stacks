@@ -37,7 +37,7 @@ services:
       PAPERLESS_DISABLE_REGULAR_LOGIN: ${DISABLE_REGULAR_LOGIN}
       PAPERLESS_SECRET_KEY: ${SECRET_KEY}
       PAPERLESS_CONSUMER_DELETE_DUPLICATES: true
-      PAPERLESS_TRUSTED_PROXIES: ${TRUSTED_PROXIES}
+      PAPERLESS_TRUSTED_PROXIES: ${TRUSTED_PROXIES:-10.213.29.2}
     volumes:
       - ${DIRECTORY}/data:/usr/src/paperless/data
       - ${DIRECTORY}/export:/usr/src/paperless/export
@@ -49,6 +49,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/paperless-ngx.webp
       - traefik.enable=true
+      - traefik.docker.network=paperless
       - traefik.http.routers.paperless.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.paperless.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.paperless.tls=true
@@ -56,8 +57,8 @@ services:
     expose:
       - 8000
     networks:
-      - proxy
       - net
+      - paperless
 
   db:
     image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
@@ -115,7 +116,7 @@ services:
       - net
 
 networks:
-  proxy:
+  paperless:
     external: true
   net:
     external: false

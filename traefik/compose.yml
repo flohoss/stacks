@@ -47,7 +47,6 @@ services:
       --providers.file.directory=/etc/traefik/config
       --providers.docker=true
       --providers.docker.exposedbydefault=false
-      --providers.docker.network=proxy
       --certificatesresolvers.hetzner.acme.email=${PRIVATE_EMAIL}
       --certificatesresolvers.hetzner.acme.storage=/etc/traefik/acme.json
       --certificatesresolvers.hetzner.acme.keytype=EC384
@@ -75,8 +74,25 @@ services:
       - '443:443'
       - '444:444'
     networks:
-      - proxy
-      - crowdsec
+      - traefik
+      - immich
+      - media
+      - docs
+      - cloud
+      - ops
+      - nginx
+      - matrix
+      - library
+      - vaultwarden
+      - pocket-id
+      - paperless
+      - forgejo
+      - gocron
+      - mittagskarte
+      - dawarich
+      - ntfy
+      - esphome
+      - freshrss
     depends_on:
       crowdsec:
         condition: service_healthy
@@ -115,7 +131,7 @@ services:
     expose:
       - 8080
     networks:
-      - crowdsec
+      - traefik
 
   crowdsec-dashboard:
     image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.6@sha256:23d69a1ef1410d8f5fe6bdfadf8c29af10eb51a60c9894cf69ae17f51c533ad9
@@ -144,6 +160,7 @@ services:
       - net.unraid.docker.webui=http://${CROWDSEC_UI_DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/crowdsec-web-ui.webp
       - traefik.enable=true
+      - traefik.docker.network=traefik
       - traefik.http.routers.crowdsec.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
       - traefik.http.routers.crowdsec.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.crowdsec.tls=true
@@ -151,14 +168,47 @@ services:
     expose:
       - 3000
     networks:
-      - crowdsec
-      - proxy
+      - traefik
 
 networks:
-  proxy:
+  traefik:
     external: true
-  crowdsec:
-    external: false
+  immich:
+    external: true
+  media:
+    external: true
+  docs:
+    external: true
+  cloud:
+    external: true
+  ops:
+    external: true
+  nginx:
+    external: true
+  esphome:
+    external: true
+  freshrss:
+    external: true
+  matrix:
+    external: true
+  library:
+    external: true
+  vaultwarden:
+    external: true
+  pocket-id:
+    external: true
+  paperless:
+    external: true
+  forgejo:
+    external: true
+  gocron:
+    external: true
+  mittagskarte:
+    external: true
+  dawarich:
+    external: true
+  ntfy:
+    external: true
 
 volumes:
   crowdsec:

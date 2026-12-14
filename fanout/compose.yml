@@ -13,7 +13,7 @@ services:
           cpus: '0.1'
     environment:
       FANOUT_SECRET: ${FANOUT_SECRET}
-      TRUSTED_PROXY: ${TRUSTED_PROXY}
+      TRUSTED_PROXY: ${TRUSTED_PROXY:-10.213.24.0/24}
       DOCKHAND_URL: ${DOCKHAND_URL}
       DOCKHAND_API_TOKEN: ${DOCKHAND_API_TOKEN}
       ACCEPT_REGEX: ${ACCEPT_REGEX}
@@ -24,6 +24,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/dockhand.webp
       - traefik.enable=true
+      - traefik.docker.network=ops
       - traefik.http.routers.fanout.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.fanout.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.fanout.tls=true
@@ -31,8 +32,8 @@ services:
     expose:
       - 8080
     networks:
-      - proxy
+      - ops
 
 networks:
-  proxy:
+  ops:
     external: true
