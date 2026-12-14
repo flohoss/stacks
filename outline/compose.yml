@@ -44,7 +44,7 @@ services:
       - net.unraid.docker.webui=https://${DOMAIN}
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/outline.webp
       - traefik.enable=true
-      - traefik.docker.network=docs
+      - traefik.docker.network=outline
       - traefik.http.routers.outline.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.outline.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.outline.tls=true
@@ -53,7 +53,7 @@ services:
       - 3000
     networks:
       - net
-      - docs
+      - outline
 
   db:
     image: postgres:17.12@sha256:97fb53376be3e4fb1a8a61421daa69dcc3bf2fa39bda3259f5245f9a455af1a9
@@ -112,7 +112,7 @@ services:
       - net
 
 networks:
-  docs:
+  outline:
     external: true
   net:
     external: false

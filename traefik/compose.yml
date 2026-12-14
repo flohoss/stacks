@@ -77,8 +77,9 @@ services:
       - traefik
       - immich
       - media
-      - docs
-      - cloud
+      - outline
+      - memos
+      - seafile
       - ops
       - nginx
       - matrix
@@ -177,9 +178,11 @@ networks:
     external: true
   media:
     external: true
-  docs:
+  outline:
     external: true
-  cloud:
+  memos:
+    external: true
+  seafile:
     external: true
   ops:
     external: true
