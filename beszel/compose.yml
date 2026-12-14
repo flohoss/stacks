@@ -1,5 +1,5 @@
 services:
-  hub:
+  beszel:
     image: henrygd/beszel:0.21.2@sha256:b0be90bd4aee2993fde763032a5098ce4386fba43cfe5031ec017b8d9e8c97a2
     restart: always
     logging:
@@ -52,7 +52,7 @@ services:
     environment:
       TZ: ${TZ:-Europe/Berlin}
       LISTEN: /beszel_socket/beszel.sock
-      HUB_URL: https://${DOMAIN}
+      HUB_URL: http://beszel:8090
       KEY: ${KEY}
       TOKEN: ${TOKEN}
     volumes:
