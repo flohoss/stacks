@@ -31,11 +31,10 @@ services:
       - traefik.http.routers.beszel.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
       - traefik.http.routers.beszel.tls=true
       - traefik.http.routers.beszel.tls.certresolver=${CERTRESOLVER:-hetzner}
-    expose:
-      - 8090
+    ports:
+      - '${HOST_BINDING:-127.0.0.1:8090}:8090'
     networks:
       - ops
-      - net
 
   agent:
     image: henrygd/beszel-agent:0.21.2@sha256:343254226ae57a5cc6f8c23c755b1464730aba2abc7043116a2e222711ec6e1a
@@ -53,7 +52,7 @@ services:
     environment:
       TZ: ${TZ:-Europe/Berlin}
       LISTEN: /beszel_socket/beszel.sock
-      HUB_URL: http://beszel:8090
+      HUB_URL: http://localhost:8090
       KEY: ${KEY}
       TOKEN: ${TOKEN}
     volumes:
@@ -63,15 +62,7 @@ services:
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/beszel.webp
-    networks:
-      - net
 
 networks:
   ops:
     external: true
-  net:
-    external: false
-    ipam:
-      config:
-        - subnet: 10.214.24.0/24
-          gateway: 10.214.24.1
