@@ -32,8 +32,8 @@ services:
     expose:
       - 8080
     networks:
-      - traefik
+      - ops
 
 networks:
-  traefik:
+  ops:
     external: true
