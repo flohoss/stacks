@@ -14,6 +14,7 @@ services:
     hostname: gobackup
     environment:
       TZ: ${TZ:-Europe/Berlin}
+      GC_SERVER_TRUSTED_PROXIES: ${TRUSTED_PROXY:-10.213.31.0/24}
     volumes:
       - ${DIRECTORY}/config:/app/config/
       - ${DIRECTORY}/.resticpwd:/secrets/.resticpwd
