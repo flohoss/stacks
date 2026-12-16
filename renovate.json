@@ -33,11 +33,6 @@
     },
     {
       "matchDatasources": ["docker"],
-      "matchPackageNames": ["netbirdio/dashboard", "netbirdio/netbird-server", "netbirdio/reverse-proxy"],
-      "groupName": "NetBird"
-    },
-    {
-      "matchDatasources": ["docker"],
       "matchPackageNames": ["henrygd/beszel", "henrygd/beszel-agent"],
       "groupName": "Beszel"
     },
