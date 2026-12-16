@@ -72,7 +72,7 @@ services:
       - net
 
   signal:
-    image: dock.mau.dev/mautrix/signal:v26.11@sha256:5e6e8f4a9b840e71484e330538a73994a8b31bc11a10054ef662971019bc2d2f
+    image: dock.mau.dev/mautrix/signal:v26.12@sha256:53ceb6e558d5385c6ad7462b5918d13bedc0957925f7d918d935ef41f29a0928
     restart: always
     logging:
       options:
@@ -97,7 +97,7 @@ services:
       - net
 
   telegram:
-    image: dock.mau.dev/mautrix/telegram:v26.11@sha256:fe78dbce96dca82f077371f429776ab1fee3b65ddc83924a257279b142160945
+    image: dock.mau.dev/mautrix/telegram:v26.12@sha256:04784a073e0acc32b2a166a402a8ff98c98223a3e25f3f1404151d6f79d0f295
     restart: always
     logging:
       options:
@@ -122,7 +122,7 @@ services:
       - net
 
   whatsapp:
-    image: dock.mau.dev/mautrix/whatsapp:v26.11@sha256:0f44d561ea591072182ea99bebd463fa8acd0af8400eb3f9c88a90a8cc569805
+    image: dock.mau.dev/mautrix/whatsapp:v26.12@sha256:c67e6a70c020a17a5802befbddf3dd86d7a76741e4ee0a3d7b76aed834e812d8
     restart: always
     logging:
       options:
@@ -147,7 +147,7 @@ services:
       - net
 
   meta:
-    image: dock.mau.dev/mautrix/meta:v26.11@sha256:b8928aaec0ac37ddaf5e04cded685c2503dafc3bf084737147a4d9ad342c299b
+    image: dock.mau.dev/mautrix/meta:v26.12@sha256:5a996399df188c6e5cf3a1c9c9636e488d1191f13b5eb12ed443d217bb360432
     restart: always
     logging:
       options:
