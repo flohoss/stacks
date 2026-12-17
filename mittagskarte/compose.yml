@@ -1,6 +1,6 @@
 services:
   mittagskarte:
-    image: ghcr.io/flohoss/mittagskarte:v2.5.6@sha256:0f38ed2425b51bd2c0596e708220b894710d1c7b49c651c34575010a64b74b80
+    image: ghcr.io/flohoss/mittagskarte:v2.5.6@sha256:1e43070229fbf30805c05ec9b0c98efbbaeb3f1552b6108f736649239efe381f
     restart: always
     logging:
       options:
