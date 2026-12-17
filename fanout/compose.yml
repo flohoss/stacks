@@ -1,6 +1,6 @@
 services:
   fanout:
-    image: ghcr.io/flohoss/webhook-fanout:latest@sha256:b3c5c59a14493f44449c3e1cde9aaeb1db8e750aa15d6574a3edefbde99602f5
+    image: ghcr.io/flohoss/webhook-fanout:latest@sha256:1eb46bf77c010c03fc9fc3a9b59568db803b4d995a9204774106860295070c45
     restart: always
     logging:
       options:
