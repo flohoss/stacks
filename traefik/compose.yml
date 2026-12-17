@@ -122,7 +122,9 @@ services:
       BOUNCER_KEY_TRAEFIK: ${BOUNCER_KEY}
     volumes:
       - crowdsec:/var/lib/crowdsec/data
-      - ${DIRECTORY}/crowdsec/acquis.d:/etc/crowdsec/acquis.d:ro
+      - ${DIRECTORY}/crowdsec/acquis.d/appsec.yml:/etc/crowdsec/acquis.d/appsec.yml:ro
+      - ${DIRECTORY}/crowdsec/acquis.d/traefik-logs.yml:/etc/crowdsec/acquis.d/traefik-logs.yml:ro
+      - ${DIRECTORY}/crowdsec/appsec-configs/matrix-allow-protocol-error.yaml:/etc/crowdsec/appsec-configs/matrix-allow-protocol-error.yaml:ro
       - ${DIRECTORY}/crowdsec/parsers/s02-enrich/allowlist-ip.yaml:/etc/crowdsec/parsers/s02-enrich/allowlist-ip.yaml:ro
       - ${DIRECTORY}/crowdsec/simulation.yml:/etc/crowdsec/simulation.yaml:ro
       - /var/run/docker.sock:/var/run/docker.sock:ro
