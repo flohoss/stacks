@@ -1,6 +1,6 @@
 services:
   immich:
-    image: ghcr.io/immich-app/immich-server:v3.4.3@sha256:28d427a66d98fd2812211fb596639eab213d3450472b458601cf8de8d2e81440
+    image: ghcr.io/immich-app/immich-server:v4.0.0@sha256:88829492f94adbfd74200408039fb0be870ebeff1c374976a55a8bfdc7f90ed0
     restart: always
     logging:
       options:
@@ -28,6 +28,7 @@ services:
       UPLOAD_LOCATION: /data
     volumes:
       - ${DATA_DIR}:/data
+      - server-cache:/cache
       - /etc/localtime:/etc/localtime:ro
     labels:
       - backup.stop=${BACKUP_TARGET:-immich}
@@ -47,7 +48,7 @@ services:
       - immich
 
   machine-learning:
-    image: ghcr.io/immich-app/immich-machine-learning:v3.4.3-openvino@sha256:6f28fddebf819cd1f3e205773789459a622fdfdb2e3d0a76677c7fc26ba1d62e
+    image: ghcr.io/immich-app/immich-machine-learning:v4.0.0-openvino@sha256:14709dda5c57c34d3537eb21c21d4741e22835c5d385d131094097dc4307d75c
     restart: always
     logging:
       options:
@@ -62,9 +63,8 @@ services:
       - /dev/dri:/dev/dri
     environment:
       TZ: ${TZ:-Europe/Berlin}
-      MACHINE_LEARNING_MODEL_REVISION: v2
     volumes:
-      - cache:/cache
+      - machine-learning-cache:/cache
     labels:
       - net.unraid.docker.managed=composeman
       - net.unraid.docker.icon=https://cdn.jsdelivr.net/gh/selfhst/icons/webp/immich.webp
@@ -94,7 +94,7 @@ services:
       - net
 
   db:
-    image: ghcr.io/immich-app/postgres:14-vectorchord1.1.1@sha256:9468f48eb04a6344197e6fafe5a6d95150ff26756b856e27a6ec8fb08cc7f996
+    image: ghcr.io/immich-app/postgres:19-vectorchord1.5.0-upgrade
     restart: always
     logging:
       options:
@@ -138,6 +138,7 @@ networks:
           gateway: 10.214.20.1
 
 volumes:
-  cache: {}
+  server-cache: {}
+  machine-learning-cache: {}
   db: {}
   redis: {}
