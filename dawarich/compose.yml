@@ -127,9 +127,9 @@ services:
         limits:
           memory: '256M'
           cpus: '0.5'
-    command: redis-server --save 900 1 --save 300 10 --appendonly no
+    command: redis-server --save 3600 1 --appendonly no
     healthcheck:
-      test: ['CMD-SHELL', 'redis-cli ping || exit 1']
+      test: ['CMD', 'redis-cli', '-e', 'ping']
       interval: 10s
       timeout: 10s
       retries: 5
