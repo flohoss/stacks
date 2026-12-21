@@ -13,6 +13,12 @@ services:
           cpus: '0.5'
     environment:
       TZ: ${TZ:-Europe/Berlin}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
+      SMTP_PORT: ${SMTP_PORT:-587}
     volumes:
       - ${DIRECTORY}/data:/data
     labels:
