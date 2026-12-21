@@ -32,7 +32,7 @@ services:
       SMTP_SECURE: ${SMTP_SECURE:-true}
       SMTP_USERNAME: ${SMTP_USERNAME}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
-      SMTP_FROM_EMAIL: ${SMTP_USERNAME}
+      SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL:-Outline <${SMTP_USERNAME}>}
       LOG_LEVEL: warn
       PGSSLMODE: disable
       FILE_STORAGE: local
