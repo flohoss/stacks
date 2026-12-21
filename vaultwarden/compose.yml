@@ -13,7 +13,7 @@ services:
           cpus: '0.5'
     environment:
       TZ: ${TZ:-Europe/Berlin}
-      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_HOST: ${SMTP_HOST:-mail.your-server.de}
       SMTP_FROM: ${SMTP_USERNAME:-}
       SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Vaultwarden}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
