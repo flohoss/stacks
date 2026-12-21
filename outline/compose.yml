@@ -27,8 +27,9 @@ services:
       REDIS_URL: redis://redis:6379
       FORCE_HTTPS: true
       PROXY_HEADERS_TRUSTED: ${PROXY_HEADERS_TRUSTED:-true}
-      SMTP_HOST: ${SMTP_HOST}
-      SMTP_PORT: ${SMTP_PORT}
+      SMTP_HOST: ${SMTP_HOST:-mail.your-server.de}
+      SMTP_PORT: ${SMTP_PORT:-465}
+      SMTP_SECURE: ${SMTP_SECURE:-true}
       SMTP_USERNAME: ${SMTP_USERNAME}
       SMTP_PASSWORD: ${SMTP_PASSWORD}
       SMTP_FROM_EMAIL: ${SMTP_FROM_EMAIL}
