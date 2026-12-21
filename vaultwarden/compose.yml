@@ -14,7 +14,8 @@ services:
     environment:
       TZ: ${TZ:-Europe/Berlin}
       SMTP_HOST: ${SMTP_HOST:-}
-      SMTP_FROM: ${SMTP_FROM:-}
+      SMTP_FROM: ${SMTP_USERNAME:-}
+      SMTP_FROM_NAME: ${SMTP_FROM_NAME:-Vaultwarden}
       SMTP_USERNAME: ${SMTP_USERNAME:-}
       SMTP_PASSWORD: ${SMTP_PASSWORD:-}
       SMTP_SECURITY: ${SMTP_SECURITY:-starttls}
