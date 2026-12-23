@@ -74,6 +74,7 @@ services:
       - traefik.docker.network=dawarich
       - traefik.http.routers.dawarich.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.dawarich.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
+      - traefik.http.routers.dawarich.middlewares=${MIDDLEWARES}
       - traefik.http.routers.dawarich.tls=true
       - traefik.http.routers.dawarich.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

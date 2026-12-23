@@ -168,6 +168,7 @@ services:
       - traefik.docker.network=traefik
       - traefik.http.routers.crowdsec.rule=Host(`${CROWDSEC_UI_DOMAIN}`)
       - traefik.http.routers.crowdsec.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
+      - traefik.http.routers.crowdsec.middlewares=${MIDDLEWARES}
       - traefik.http.routers.crowdsec.tls=true
       - traefik.http.routers.crowdsec.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

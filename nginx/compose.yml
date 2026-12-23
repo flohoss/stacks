@@ -24,6 +24,7 @@ services:
       - traefik.docker.network=nginx
       - traefik.http.routers.${ID}.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.${ID}.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
+      - traefik.http.routers.${ID}.middlewares=${MIDDLEWARES}
       - traefik.http.routers.${ID}.tls=true
       - traefik.http.routers.${ID}.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

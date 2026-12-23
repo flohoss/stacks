@@ -54,6 +54,8 @@ The only exception is the root `format` helper, which is a local development too
 
 [traefik/](traefik/) terminates TLS (Let's Encrypt via the Hetzner DNS challenge) and discovers stacks through its Docker provider. Proxied stacks carry `traefik.*` router labels, and their entrypoints are `https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}` — routers always listen on the local entrypoint and additionally on the public one when a stack's environment sets `ENTRYPOINT=public`.
 
+Every router also carries `middlewares=${MIDDLEWARES}`, which composes with the middleware chain Traefik attaches to the entrypoints themselves (`crowdsec`, `security-headers`, and `ratelimit-public` on the public entrypoints live in [traefik/compose.yml](traefik/compose.yml), not in the stacks). A stack's environment can set `MIDDLEWARES` to a comma-separated list — e.g. `MIDDLEWARES=oidc@file` — to add router-level middleware on top of the entrypoint defaults. When the variable is unset the label is empty and only the entrypoint chain applies. Routers that need in-stack middlewares (the Seafile path prefixes) always append `MIDDLEWARES` after them.
+
 Only services with a `traefik.enable=true` label are discovered, because the provider runs with `exposedByDefault=false`. Two stacks are deliberately not proxied and are reached over a published loopback port instead: [dockhand](dockhand/) and its agent [hawser](dockhand/hawser/).
 
 CrowdSec runs alongside Traefik as a bouncer. Its parser, acquisition and simulation configuration is mounted from `${DIRECTORY}/crowdsec` and is not part of this repository.

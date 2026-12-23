@@ -34,6 +34,7 @@ services:
       - traefik.docker.network=forgejo
       - traefik.http.routers.forgejo.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.forgejo.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
+      - traefik.http.routers.forgejo.middlewares=${MIDDLEWARES}
       - traefik.http.routers.forgejo.tls=true
       - traefik.http.routers.forgejo.tls.certresolver=${CERTRESOLVER:-hetzner}
       - traefik.http.routers.forgejo.service=forgejo

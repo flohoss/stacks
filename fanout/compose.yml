@@ -27,6 +27,7 @@ services:
       - traefik.docker.network=ops
       - traefik.http.routers.fanout.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.fanout.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
+      - traefik.http.routers.fanout.middlewares=${MIDDLEWARES}
       - traefik.http.routers.fanout.tls=true
       - traefik.http.routers.fanout.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
