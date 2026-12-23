@@ -74,6 +74,15 @@
     },
     {
       "customType": "regex",
+      "description": "Track the Traefik OIDC auth plugin, which is a Traefik command flag rather than an image",
+      "managerFilePatterns": ["**/compose.{yml,yaml}"],
+      "matchStrings": ["--experimental\\.plugins\\.oidc\\.version=(?<currentValue>v[0-9.]+)"],
+      "depNameTemplate": "sevensolutions/traefik-oidc-auth",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$"
+    },
+    {
+      "customType": "regex",
       "description": "Track the digest-pinned fallback database images in the backup script",
       "managerFilePatterns": ["(^|/)db.sh$"],
       "matchStrings": ["image=\\$\\{image:-(?<depName>[a-z0-9._/-]+):(?<currentValue>[0-9][0-9a-zA-Z._-]*)@(?<currentDigest>sha256:[0-9a-f]{64})\\}"],

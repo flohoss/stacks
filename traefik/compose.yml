@@ -17,6 +17,8 @@ services:
       --global.sendAnonymousUsage=false
       --experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin
       --experimental.plugins.bouncer.version=v1.8.5
+      --experimental.plugins.oidc.modulename=github.com/sevensolutions/traefik-oidc-auth
+      --experimental.plugins.oidc.version=v0.25.1
       --entrypoints.http-local.address=:80
       --entrypoints.http-local.http.redirections.entryPoint.to=https-local
       --entrypoints.http-local.http.aliasHeadersStrategy=delete
