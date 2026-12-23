@@ -37,7 +37,7 @@ services:
       - traefik.docker.network=mittagskarte
       - traefik.http.routers.mittagskarte.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.mittagskarte.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
-      - traefik.http.routers.mittagskarte.middlewares=${MIDDLEWARES}
+      - traefik.http.routers.mittagskarte.middlewares=${MIDDLEWARES:-}
       - traefik.http.routers.mittagskarte.tls=true
       - traefik.http.routers.mittagskarte.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

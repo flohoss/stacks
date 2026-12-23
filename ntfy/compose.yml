@@ -27,7 +27,7 @@ services:
       - traefik.docker.network=ntfy
       - traefik.http.routers.ntfy.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.ntfy.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
-      - traefik.http.routers.ntfy.middlewares=${MIDDLEWARES}
+      - traefik.http.routers.ntfy.middlewares=${MIDDLEWARES:-}
       - traefik.http.routers.ntfy.tls=true
       - traefik.http.routers.ntfy.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

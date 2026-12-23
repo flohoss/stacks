@@ -24,7 +24,7 @@ services:
       - traefik.docker.network=ops
       - traefik.http.routers.gatus.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.gatus.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
-      - traefik.http.routers.gatus.middlewares=${MIDDLEWARES}
+      - traefik.http.routers.gatus.middlewares=${MIDDLEWARES:-}
       - traefik.http.routers.gatus.tls=true
       - traefik.http.routers.gatus.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

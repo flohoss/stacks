@@ -36,7 +36,7 @@ services:
       - traefik.docker.network=freshrss
       - traefik.http.routers.freshrss.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.freshrss.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
-      - traefik.http.routers.freshrss.middlewares=${MIDDLEWARES}
+      - traefik.http.routers.freshrss.middlewares=${MIDDLEWARES:-}
       - traefik.http.routers.freshrss.tls=true
       - traefik.http.routers.freshrss.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:

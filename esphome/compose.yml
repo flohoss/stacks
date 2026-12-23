@@ -26,7 +26,7 @@ services:
       - traefik.docker.network=esphome
       - traefik.http.routers.esphome.rule=Host(`${DOMAIN}`)
       - traefik.http.routers.esphome.entrypoints=https-local${ENTRYPOINT:+,https-${ENTRYPOINT}}
-      - traefik.http.routers.esphome.middlewares=${MIDDLEWARES}
+      - traefik.http.routers.esphome.middlewares=${MIDDLEWARES:-}
       - traefik.http.routers.esphome.tls=true
       - traefik.http.routers.esphome.tls.certresolver=${CERTRESOLVER:-hetzner}
     expose:
