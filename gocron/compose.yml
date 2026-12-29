@@ -1,6 +1,6 @@
 services:
   gocron:
-    image: ghcr.io/flohoss/gocron:2026.12.3@sha256:45ab04056a6e89f6efef7c281596c7d25dced68206623ca9b1d9f349ff04bf48
+    image: ghcr.io/flohoss/gocron:2026.12.4@sha256:b9d5d5c92c2c0437f647f33bb056ac8c69ed43b195bb960115a7f50f0de97a24
     restart: always
     logging:
       options:
