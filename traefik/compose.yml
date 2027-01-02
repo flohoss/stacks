@@ -139,7 +139,7 @@ services:
       - traefik
 
   crowdsec-dashboard:
-    image: ghcr.io/theduffman85/crowdsec-web-ui:2026.12.17@sha256:12fd7934f8e7ca88d11c29bdad711210d95f0e3e21800a12f2ff37a6eca8dd0e
+    image: ghcr.io/theduffman85/crowdsec-web-ui:2027.1.1@sha256:61ef2f5eec724b504e491d65f372bda453f3be3fe8dc274d36c333ae54a83c22
     restart: always
     logging:
       options:
